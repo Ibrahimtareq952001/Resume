@@ -544,3 +544,30 @@ a.more__name .icon { width: 0.9em; height: 0.9em; }
 .hero--scene:is([data-mode="3d"], [data-mode="2d"]) .blk-link__hit { display: none; }
 .hero--scene.is-pointing { cursor: pointer; }
 .blk-link.is-hot .callout__line { stroke: #ffffff; stroke-width: 1.6; }
+
+/* Labels appear once the scene has settled in 3D; hidden (not removed) while flat or moving. */
+.hero--scene:is([data-mode="3d"], [data-mode="2d"]) .hero-scene .blk-links { opacity: 0; transition: opacity 0.4s var(--ease); }
+.hero--scene.labels-on:is([data-mode="3d"], [data-mode="2d"]) .hero-scene .blk-links { opacity: 1; }
+
+/* Late arrival: the canvas fades in over the SVG blocks, which fade out. */
+.hero__canvas { transition: opacity 0.4s var(--ease); }
+.hero--scene.is-crossfading .hero-scene > g[aria-hidden="true"] { opacity: 0; transition: opacity 0.4s var(--ease); }
+
+/* Flat plan: section names printed on their tiles. */
+.hero__tiles { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.hero__tile-title {
+  position: absolute; left: 0; top: 0; white-space: nowrap;
+  font-size: 15px; font-weight: 700; letter-spacing: 0.01em; color: #ffffff;
+  opacity: 0; visibility: hidden; transition: opacity 0.3s var(--ease), visibility 0s linear 0.3s;
+}
+.hero--scene.is-flat .hero__tile-title { opacity: 1; visibility: visible; transition-delay: 0s; }
+
+/* 2D / 3D toggle. */
+.hero__view { display: inline-flex; gap: 2px; padding: 3px; border-radius: 8px; background: rgba(226, 238, 253, 0.08); }
+.hero__view[hidden] { display: none; }
+.hero__view button {
+  font: inherit; font-size: 14px; font-weight: 700; color: var(--hero-muted);
+  background: transparent; border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer;
+}
+.hero__view button[aria-pressed="true"] { background: rgba(226, 238, 253, 0.16); color: #ffffff; }
+.hero__view button:hover { color: #ffffff; }

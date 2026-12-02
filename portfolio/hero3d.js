@@ -126,28 +126,76 @@ function start(THREE) {
     return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
   }
 
-  let distance = 40;
-  function placeCamera(dir = isoDir, dist = distance, target = center) {
-    camera.position.copy(target).addScaledVector(dir, dist);
-    camera.lookAt(target);
+  // ---- The view: t = 0 is the flat plan (looking straight down, grid square-on,
+  //      blocks pressed flat), t = 1 is the isometric 3D view.
+  const DEG = Math.PI / 180;
+  const ISO_ELEV = Math.atan(1 / Math.SQRT2); // 35.26°, true isometric
+  const FLAT_H = 0.02;
+  let t = 1;
+  const views = { flat: null, iso: null }; // { dist, ox, oy } framing per end state
+
+  const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+  const lerp = (a, b, p) => a + (b - a) * p;
+
+  function heightsAt(tt) {
+    // Blocks rise back to front, slightly staggered.
+    const n = blocks.length;
+    blocks.forEach(({ mesh }, i) => {
+      const d = (i / n) * 0.25;
+      const p = Math.min(1, Math.max(0, (tt - d) / (1 - 0.25)));
+      mesh.scale.y = lerp(FLAT_H, 1, ease(p));
+    });
+  }
+
+  function direction(tt) {
+    const e = ease(tt);
+    const elev = lerp(89.4 * DEG, ISO_ELEV, e);
+    const azim = lerp(0, 45 * DEG, e);
+    return new THREE.Vector3(Math.cos(elev) * Math.sin(azim), Math.sin(elev), Math.cos(elev) * Math.cos(azim)).normalize();
+  }
+  const targetAt = (tt) => center.clone().setY(lerp(0, center.y, ease(tt)));
+
+  function placeView(tt) {
+    const [W, H] = size();
+    const e = ease(tt);
+    const f = views.flat, i = views.iso;
+    camera.clearViewOffset();
+    camera.position.copy(targetAt(tt)).addScaledVector(direction(tt), lerp(f.dist, i.dist, e));
+    camera.lookAt(targetAt(tt));
+    camera.setViewOffset(W, H, lerp(f.ox, i.ox, e), lerp(f.oy, i.oy, e), W, H);
+    camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
+  }
+
+  // Find the distance and offset that put the scene onto the SVG's block box at view tt.
+  function frameAt(tt, scale) {
+    const [W, H] = size();
+    const goal = svgBlocksBox();
+    heightsAt(tt);
+    let dist = 40;
+    for (let k = 0; k < 6; k++) {
+      camera.clearViewOffset();
+      camera.updateProjectionMatrix();
+      camera.position.copy(targetAt(tt)).addScaledVector(direction(tt), dist);
+      camera.lookAt(targetAt(tt));
+      camera.updateMatrixWorld();
+      dist *= sceneBox().h / (goal.h * scale);
+    }
+    camera.position.copy(targetAt(tt)).addScaledVector(direction(tt), dist);
+    camera.lookAt(targetAt(tt));
+    camera.updateMatrixWorld();
+    const now = sceneBox();
+    return { dist, ox: now.cx - goal.cx, oy: now.cy - goal.cy };
   }
 
   function fit() {
     const [W, H] = size();
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
-    camera.clearViewOffset();
-    camera.updateProjectionMatrix();
-    const goal = svgBlocksBox();
-    for (let i = 0; i < 5; i++) {
-      placeCamera(isoDir, distance);
-      distance *= sceneBox().h / goal.h;
-    }
-    placeCamera(isoDir, distance);
-    const now = sceneBox();
-    camera.setViewOffset(W, H, now.cx - goal.cx, now.cy - goal.cy, W, H);
-    camera.updateProjectionMatrix();
+    views.flat = frameAt(0, 1.05);
+    views.iso = frameAt(1, 1);
+    heightsAt(t);
+    placeView(t);
   }
 
   // ---- Labels: move each link's dot and leader-line start onto its block.
@@ -158,7 +206,20 @@ function start(THREE) {
     return { x: hr.left + px, y: hr.top + py };
   }
 
+  // Section names printed on the tiles in the flat plan.
+  const tiles = document.createElement("div");
+  tiles.className = "hero__tiles";
+  tiles.setAttribute("aria-hidden", "true");
+  tiles.innerHTML = links.map((a) => `<span class="hero__tile-title" data-k="${a.dataset.k}"></span>`).join("");
+  tiles.querySelectorAll(".hero__tile-title").forEach((el) => (el.textContent = HERO.sections[+el.dataset.k].title));
+  hero.append(tiles);
+
   function syncLabels() {
+    const hr = hero.getBoundingClientRect();
+    tiles.querySelectorAll(".hero__tile-title").forEach((el) => {
+      const p = projectTop(+el.dataset.k);
+      el.style.transform = `translate(${(p.x - hr.left).toFixed(1)}px, ${(p.y - hr.top).toFixed(1)}px) translate(-50%, -50%)`;
+    });
     const inv = svg.getScreenCTM().inverse();
     for (const a of links) {
       const p = projectTop(+a.dataset.k);
@@ -241,12 +302,90 @@ function start(THREE) {
     requestRender();
   }).observe(hero);
 
-  // ---- Swap in.
-  fit();
-  render();
-  hero.dataset.mode = "3d";
-  root.classList.remove("hero-3d-pending");
-  const settled = true;
+  // ---- Movements.
+  let anim = null;
+  function animateTo(t1, ms) {
+    if (anim) cancelAnimationFrame(anim.raf);
+    const t0 = t;
+    const start = performance.now();
+    return new Promise((resolve) => {
+      const step = (now) => {
+        const p = Math.min(1, (now - start) / ms);
+        t = lerp(t0, t1, p);
+        heightsAt(t);
+        placeView(t);
+        hero.classList.toggle("is-flat", t < 0.2);
+        render();
+        if (p < 1) anim = { raf: requestAnimationFrame(step) };
+        else { anim = null; resolve(); }
+      };
+      anim = { raf: requestAnimationFrame(step) };
+    });
+  }
+
+  const labelsOn = (on) => hero.classList.toggle("labels-on", on);
+  const viewBox = hero.querySelector(".hero__view");
+  const viewButtons = [...viewBox.querySelectorAll("[data-view]")];
+  function setPressed(view) {
+    viewButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+  }
+  async function show(view) {
+    setPressed(view);
+    if (view === "2d") {
+      hero.dataset.mode = "2d";
+      labelsOn(false);
+      await animateTo(0, 800);
+    } else {
+      hero.dataset.mode = "3d";
+      await animateTo(1, 800);
+      if (hero.dataset.mode === "3d") labelsOn(true);
+    }
+  }
+  viewButtons.forEach((b) => b.addEventListener("click", () => show(b.dataset.view)));
+
+  // ---- Swap in. If we beat the 1.5 s deadline (the SVG blocks are still hidden),
+  //      unfold from the flat plan. Otherwise the SVG entrance already played: crossfade
+  //      straight into the finished 3D view. Off-screen: just swap.
+  let settled = false;
+  const fast = root.classList.contains("hero-3d-pending");
+  const visible = hero.getBoundingClientRect().bottom > 0;
+  viewBox.hidden = false;
+
+  if (fast && visible) {
+    t = 0;
+    fit();
+    hero.classList.add("is-flat");
+    render();
+    hero.dataset.mode = "2d";
+    root.classList.remove("hero-3d-pending");
+    setTimeout(async () => {
+      hero.dataset.mode = "3d";
+      await animateTo(1, 1600);
+      labelsOn(true);
+      settled = true;
+    }, 350);
+  } else {
+    t = 1;
+    fit();
+    render();
+    if (visible) {
+      canvas.style.opacity = "0";
+      hero.classList.add("is-crossfading");
+      requestAnimationFrame(() => (canvas.style.opacity = "1"));
+      setTimeout(() => {
+        hero.dataset.mode = "3d";
+        hero.classList.remove("is-crossfading");
+        canvas.style.opacity = "";
+        labelsOn(true);
+        settled = true;
+      }, 420);
+    } else {
+      hero.dataset.mode = "3d";
+      labelsOn(true);
+      settled = true;
+    }
+    root.classList.remove("hero-3d-pending");
+  }
 
   window.__hero3d = { pick, settled: () => settled, requestRender };
 }

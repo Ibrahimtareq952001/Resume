@@ -76,7 +76,13 @@
         }
       } catch (e) { ok = false; }
       window.__hero3dEligible = ok;
-      if (ok) document.documentElement.classList.add("hero-3d-pending");
+      if (ok) {
+        // Hide the SVG blocks while 3D may arrive, but never for more than 1.5 s:
+        // after that the SVG entrance plays and a late 3D scene crossfades in.
+        var html = document.documentElement;
+        html.classList.add("hero-3d-pending");
+        setTimeout(function () { html.classList.remove("hero-3d-pending"); }, 1500);
+      }
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -140,6 +146,10 @@
         <ul class="hero__list" id="heroList"></ul>
         <div class="hero__bottom">
           <p class="hero__now" id="heroNow"></p>
+          <div class="hero__view" role="group" aria-label="View" hidden>
+            <button type="button" data-view="2d" aria-pressed="false" aria-label="Flat view">2D</button>
+            <button type="button" data-view="3d" aria-pressed="true" aria-label="3D view">3D</button>
+          </div>
           <div class="hero__actions">
             <a class="icon-btn" href="https://github.com/Ibrahimtareq952001" target="_blank" rel="noopener" aria-label="GitHub"><svg class="icon"><use href="#i-github"></use></svg></a>
             <a class="icon-btn" href="https://www.linkedin.com/in/ibrahimtareq9" target="_blank" rel="noopener" aria-label="LinkedIn"><svg class="icon"><use href="#i-linkedin"></use></svg></a>
