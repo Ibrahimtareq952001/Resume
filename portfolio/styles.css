@@ -533,3 +533,14 @@ a.more__name .icon { width: 0.9em; height: 0.9em; }
    (no entrance that would have to play twice); the links stay in place. */
 .hero-3d-pending .hero-scene .blk { visibility: hidden; animation: none; }
 .hero-3d-pending .hero-scene .blk-links { opacity: 0; }
+
+/* 3D mode: the canvas fills the hero behind the content; the SVG keeps only its
+   section links (labels, dots, leader lines), which follow the 3D blocks. */
+.hero__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+.hero--scene[data-mode="3d"] .hero-scene > g[aria-hidden="true"],
+.hero--scene[data-mode="2d"] .hero-scene > g[aria-hidden="true"] { display: none; }
+.hero--scene:is([data-mode="3d"], [data-mode="2d"]) .hero__inner { pointer-events: none; }
+.hero--scene:is([data-mode="3d"], [data-mode="2d"]) .hero__inner :is(a, button, .hero__top, .hero__bottom) { pointer-events: auto; }
+.hero--scene:is([data-mode="3d"], [data-mode="2d"]) .blk-link__hit { display: none; }
+.hero--scene.is-pointing { cursor: pointer; }
+.blk-link.is-hot .callout__line { stroke: #ffffff; stroke-width: 1.6; }
