@@ -54,3 +54,11 @@ test("uses Manrope", async ({ page }) => {
   const family = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
   expect(family).toContain("Manrope");
 });
+
+test("résumé download keeps an accessible name on phones", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  for (const url of ["/", "/about.html"]) {
+    await page.goto(url);
+    await expect(page.getByRole("link", { name: /résumé/i }).first()).toBeVisible();
+  }
+});
