@@ -7,6 +7,8 @@
 const _escHero = typeof esc === "function" ? esc : require("./util.js").esc;
 
 const ISO = { U: 44, OX: 600, OY: 250, W: 1200, H: 720 };
+// The part of the canvas the scene actually uses (blocks and labels), so the SVG has no empty band.
+const VIEW = { y: 88, h: 520 };
 
 // Grid units → SVG pixels. x runs right-down, y left-down, z up.
 function isoPoint(x, y, z) {
@@ -73,10 +75,10 @@ function sectionLink(b, section) {
   const [dx, dy] = isoPoint(b.x + b.w / 2, b.y + b.d / 2, b.h);
   const [lx, ly] = b.label;
   const left = b.side === "left";
-  const lines = wrap(section.text, 24);
-  const underlineY = ly + 12 + lines.length * 22;
-  const ux2 = left ? lx - 230 : lx + 230;
-  const text = lines.map((l, i) => `<tspan x="${lx}" dy="${i ? 22 : 30}">${_escHero(l)}</tspan>`).join("");
+  const lines = wrap(section.text, 26);
+  const underlineY = ly + 14 + lines.length * 25;
+  const ux2 = left ? lx - 250 : lx + 250;
+  const text = lines.map((l, i) => `<tspan x="${lx}" dy="${i ? 25 : 32}">${_escHero(l)}</tspan>`).join("");
   return (
     `<a class="blk-link" href="${_escHero(section.href)}" aria-label="${_escHero(`${section.title}: ${section.text}`)}" data-k="${b.link}">` +
     `<polygon class="blk-link__hit" points="${pts(silhouette(b))}"/>` +
@@ -110,7 +112,7 @@ function renderHeroScene(sections) {
     .map((b) => sectionLink(b, sections[b.link]))
     .join("");
   return (
-    `<svg class="hero-scene" viewBox="0 0 ${ISO.W} ${ISO.H}" role="group" aria-label="Sections of this site">` +
+    `<svg class="hero-scene" viewBox="0 ${VIEW.y} ${ISO.W} ${VIEW.h}" role="group" aria-label="Sections of this site">` +
     `<g aria-hidden="true">${blocks.join("")}</g><g class="blk-links">${links}</g></svg>`
   );
 }

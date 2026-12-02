@@ -385,3 +385,97 @@ a.more__name .icon { width: 0.9em; height: 0.9em; }
 .timeline time { color: var(--ink-muted); font-size: var(--ui); font-variant-numeric: tabular-nums; padding-top: 0.1em; }
 .timeline li:last-child p { font-weight: 700; }
 @media (max-width: 640px) { .timeline li { grid-template-columns: 1fr; } }
+
+/* ---------- Home hero: dark scene ---------- */
+
+:root { --nav-h: 69px; }
+
+.hero--scene {
+  --hero-ink: #f1f6fe;
+  --hero-muted: #c3d4f0;
+  --hero-top: #123a8f;
+  --hero-bottom: #040b1e;
+  position: relative;
+  color: var(--hero-ink);
+  margin-top: calc(-1 * var(--nav-h));
+  padding: calc(var(--nav-h) + clamp(24px, 4vh, 48px)) 0 clamp(96px, 14vh, 140px);
+  min-height: 100svh;
+  background: linear-gradient(180deg, var(--hero-top) 0%, #0b2462 50%, var(--hero-bottom) 86%);
+  color-scheme: dark;
+}
+/* Fade from the night-blue hero into the light page. */
+.hero--scene::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 120px;
+  background: linear-gradient(180deg, var(--hero-bottom), var(--bg));
+  pointer-events: none;
+}
+.hero__inner { position: relative; z-index: 1; display: grid; gap: clamp(12px, 2vh, 24px); }
+.hero__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px 48px; flex-wrap: wrap; }
+.hero__intro { flex: 1 1 420px; max-width: 640px; }
+.hero--scene .hero__name { font-size: 18px; color: var(--hero-muted); }
+.hero--scene .hero__headline {
+  margin-top: 10px; max-width: 17ch;
+  font-size: clamp(28px, 3.3vw, 42px); line-height: 1.12; letter-spacing: -0.035em;
+}
+.hero--scene .hero__facts { margin-top: 0; text-align: right; gap: 4px; font-size: clamp(16px, 1.5vw, 19px); }
+.hero--scene .hero__facts li:first-child { color: var(--hero-ink); }
+.hero--scene .hero__facts li:not(:first-child) { color: var(--hero-muted); }
+
+.hero__scene { display: grid; place-items: center; }
+.hero-scene { width: 100%; max-width: 1200px; height: auto; max-height: min(58vh, 600px); overflow: visible; }
+
+/* Blocks: three blues, thin ice edges, rack stripes. */
+.blk polygon { stroke: rgba(212, 230, 251, 0.42); stroke-width: 1; stroke-linejoin: round; transition: fill 0.3s var(--ease), stroke 0.3s var(--ease); }
+.blk__top { fill: #224aa6; }
+.blk__right { fill: #102f78; }
+.blk__left { fill: #0a225c; }
+.blk__rack { fill: none; stroke: rgba(212, 230, 251, 0.16); stroke-width: 1; }
+.blk:not(.blk--linked) { opacity: 0.72; }
+.blk--linked polygon { stroke: rgba(226, 238, 253, 0.75); }
+
+.blk-link { cursor: pointer; outline: none; }
+.blk-link__hit { fill: rgba(0, 0, 0, 0); stroke: none; }
+.blk-link__dot { fill: #ffffff; }
+.callout__line { fill: none; stroke: rgba(226, 238, 253, 0.55); stroke-width: 1.2; transition: stroke 0.3s var(--ease); }
+.callout { font-family: var(--font); }
+.callout__title { fill: #ffffff; font-size: 25px; font-weight: 700; letter-spacing: -0.01em; }
+.callout__text { fill: var(--hero-muted); font-size: 19px; font-weight: 500; }
+
+/* Hover or keyboard focus on a section link lights up its block and line. */
+.blk-link:is(:hover, :focus-visible) .callout__line { stroke: #ffffff; stroke-width: 1.6; }
+.blk-link:focus-visible .blk-link__hit { stroke: #ffffff; stroke-width: 2; stroke-dasharray: 4 4; }
+.hero-scene:has(.blk-link[data-k="0"]:is(:hover, :focus-visible)) .blk[data-k="0"] .blk__top,
+.hero-scene:has(.blk-link[data-k="1"]:is(:hover, :focus-visible)) .blk[data-k="1"] .blk__top,
+.hero-scene:has(.blk-link[data-k="2"]:is(:hover, :focus-visible)) .blk[data-k="2"] .blk__top,
+.hero-scene:has(.blk-link[data-k="3"]:is(:hover, :focus-visible)) .blk[data-k="3"] .blk__top { fill: #3f6fd6; }
+.hero-scene:has(.blk-link[data-k="0"]:is(:hover, :focus-visible)) .blk[data-k="0"] polygon,
+.hero-scene:has(.blk-link[data-k="1"]:is(:hover, :focus-visible)) .blk[data-k="1"] polygon,
+.hero-scene:has(.blk-link[data-k="2"]:is(:hover, :focus-visible)) .blk[data-k="2"] polygon,
+.hero-scene:has(.blk-link[data-k="3"]:is(:hover, :focus-visible)) .blk[data-k="3"] polygon { stroke: #ffffff; }
+
+/* Phones get a plain list of the four sections under the scene. */
+.hero__list { display: none; }
+
+.hero__bottom { display: flex; justify-content: space-between; align-items: center; gap: 16px 32px; flex-wrap: wrap; }
+.hero__now { display: flex; align-items: center; gap: 12px; font-size: clamp(16px, 1.5vw, 19px); font-weight: 600; }
+.hero__now-mark { width: 12px; height: 12px; border-radius: 2px; background: var(--hero-ink); flex: none; }
+.hero__actions { display: flex; align-items: center; gap: 4px; }
+.hero__actions .icon-btn { color: var(--hero-ink); }
+.hero__actions .icon-btn:hover { border-color: rgba(226, 238, 253, 0.4); }
+.btn--light { margin-left: 10px; color: var(--hero-ink); border-color: var(--hero-ink); border-radius: 6px; padding: 12px 22px; }
+.btn--light:hover { background: var(--hero-ink); color: #0a1f55; }
+.hero--scene :focus-visible { outline-color: #ffffff; }
+
+/* Nav over the hero: transparent, light text. */
+.nav.is-over-hero { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom-color: transparent; color: #f1f6fe; }
+.nav.is-over-hero .nav__links a { color: #c3d4f0; }
+.nav.is-over-hero .nav__links a:hover,
+.nav.is-over-hero .nav__links a[aria-current] { color: #ffffff; box-shadow: inset 0 -2px 0 #ffffff; }
+.nav.is-over-hero .icon-btn, .nav.is-over-hero .nav__name { color: #f1f6fe; }
+.nav.is-over-hero .btn { color: #f1f6fe; border-color: #f1f6fe; }
+.nav.is-over-hero .btn:hover { background: #f1f6fe; color: #0a1f55; }
+.nav.is-over-hero :focus-visible { outline-color: #ffffff; }
+@media (max-width: 760px) {
+  .nav.is-over-hero .nav__links.is-open a { color: var(--ink-muted); box-shadow: none; }
+  .nav.is-over-hero .nav__links.is-open a:hover { color: var(--ink); }
+}

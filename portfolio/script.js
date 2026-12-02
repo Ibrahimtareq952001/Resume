@@ -12,6 +12,32 @@ const stack = (items) =>
     ? `<p class="stack"><span class="stack__label">Built with</span> ${items.map(esc).join(", ")}</p>`
     : "";
 
+/* ---------- Hero ---------- */
+
+if ($("heroScene")) {
+  $("heroHeadline").textContent = HERO.headline;
+  $("heroFacts").innerHTML = HERO.facts.map((f) => `<li>${esc(f)}</li>`).join("");
+  $("heroNow").innerHTML = `<span class="hero__now-mark" aria-hidden="true"></span>currently: ${esc(HERO.now)}`;
+  $("heroScene").innerHTML = renderHeroScene(HERO.sections);
+  $("heroList").innerHTML = HERO.sections
+    .map(
+      (s) =>
+        `<li><a href="${esc(s.href)}"><span class="hero__list-title">${esc(s.title)}</span><span class="hero__list-text">${esc(s.text)}</span></a></li>`
+    )
+    .join("");
+
+  // The nav turns transparent with light text while it sits over the dark hero.
+  const nav = $("nav");
+  const hero = $("top");
+  let raf = 0;
+  const sync = () => {
+    raf = 0;
+    nav.classList.toggle("is-over-hero", hero.getBoundingClientRect().bottom > nav.offsetHeight + 40);
+  };
+  window.addEventListener("scroll", () => raf || (raf = requestAnimationFrame(sync)), { passive: true });
+  sync();
+}
+
 /* ---------- Experience ---------- */
 
 if ($("experienceList")) {

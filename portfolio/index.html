@@ -105,21 +105,26 @@
   </header>
 
   <main id="main">
-    <section class="hero" id="top">
-      <div class="wrap">
-        <h1 class="hero__name">Ibrahim Tareq</h1>
-        <p class="hero__headline">Software engineer who builds the systems underneath.</p>
-        <ul class="hero__facts">
-          <li>Co-founder &amp; founding engineer @ Daleelak</li>
-          <li>Computer &amp; Systems Engineering, Alexandria University '26</li>
-          <li>Alexandria, Egypt, open to relocation</li>
-        </ul>
-        <ul class="hero__links" aria-label="Profiles">
-          <li><a class="text-link" href="https://github.com/Ibrahimtareq952001" target="_blank" rel="noopener"><svg class="icon"><use href="#i-github"></use></svg>GitHub</a></li>
-          <li><a class="text-link" href="https://www.linkedin.com/in/ibrahimtareq9" target="_blank" rel="noopener"><svg class="icon"><use href="#i-linkedin"></use></svg>LinkedIn</a></li>
-          <li><a class="text-link" href="https://medium.com/@ibrahimtarek_20588" target="_blank" rel="noopener"><svg class="icon"><use href="#i-medium"></use></svg>Medium</a></li>
-          <li><a class="text-link" href="mailto:ibrahimtareq952@gmail.com"><svg class="icon"><use href="#i-mail"></use></svg>Email</a></li>
-        </ul>
+    <section class="hero hero--scene" id="top">
+      <div class="wrap hero__inner">
+        <div class="hero__top">
+          <div class="hero__intro">
+            <h1 class="hero__name">Ibrahim Tareq</h1>
+            <p class="hero__headline" id="heroHeadline"></p>
+          </div>
+          <ul class="hero__facts" id="heroFacts"></ul>
+        </div>
+        <div class="hero__scene" id="heroScene"></div>
+        <ul class="hero__list" id="heroList"></ul>
+        <div class="hero__bottom">
+          <p class="hero__now" id="heroNow"></p>
+          <div class="hero__actions">
+            <a class="icon-btn" href="https://github.com/Ibrahimtareq952001" target="_blank" rel="noopener" aria-label="GitHub"><svg class="icon"><use href="#i-github"></use></svg></a>
+            <a class="icon-btn" href="https://www.linkedin.com/in/ibrahimtareq9" target="_blank" rel="noopener" aria-label="LinkedIn"><svg class="icon"><use href="#i-linkedin"></use></svg></a>
+            <a class="icon-btn" href="mailto:ibrahimtareq952@gmail.com" aria-label="Email"><svg class="icon"><use href="#i-mail"></use></svg></a>
+            <a class="btn btn--light" href="#contact">Get in touch</a>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -213,6 +218,7 @@
   <script src="data.js"></script>
   <script src="util.js"></script>
   <script src="diagram.js"></script>
+  <script src="hero.js"></script>
   <script src="carousel.js"></script>
   <script src="script.js"></script>
 </body>
