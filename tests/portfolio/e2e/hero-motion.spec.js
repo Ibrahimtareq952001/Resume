@@ -12,14 +12,14 @@ test("phone shows the section list and hides the callouts", async ({ page }) => 
 
 test("desktop keeps callouts and hides the list", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/");
+  await page.goto("/?hero=svg");
   await expect(page.locator(".hero-scene .callout").first()).toBeVisible();
   await expect(page.locator("#heroList")).toBeHidden();
 });
 
 test("blocks rise in on load", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/");
+  await page.goto("/?hero=svg");
   const names = await page.$$eval(".hero-scene .blk", (els) => els.map((e) => getComputedStyle(e).animationName));
   expect(names.length).toBeGreaterThan(0);
   for (const n of names) expect(n).not.toBe("none");
@@ -60,7 +60,7 @@ test("nav gets a backdrop once you scroll inside the hero", async ({ page }) => 
 test("callout labels are never smaller than 13px when shown", async ({ page }) => {
   for (const width of [768, 900, 960, 1024, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
+    await page.goto("/?hero=svg");
     const px = await page.evaluate(() => {
       const t = document.querySelector(".hero-scene .callout__text");
       if (getComputedStyle(t.closest(".callout")).display === "none") return null; // list layout instead

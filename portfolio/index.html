@@ -57,6 +57,28 @@
     })();
   </script>
 
+  <!-- 3D hero only on desktops with a mouse, a big enough window and motion on;
+       everyone else (and every failure) keeps the SVG hero. ?hero=svg forces SVG. -->
+  <script>
+    (function () {
+      var ok = false;
+      try {
+        var q = function (m) { return matchMedia(m).matches; };
+        ok = !/[?&]hero=svg\b/.test(location.search) &&
+          q("(min-width: 960px) and (min-height: 720px)") &&
+          q("(hover: hover) and (pointer: fine)") &&
+          !q("(prefers-reduced-motion: reduce)");
+        if (ok) {
+          var gl = document.createElement("canvas").getContext("webgl2");
+          ok = !!gl;
+          var lose = gl && gl.getExtension("WEBGL_lose_context");
+          if (lose) lose.loseContext();
+        }
+      } catch (e) { ok = false; }
+      window.__hero3dEligible = ok;
+      if (ok) document.documentElement.classList.add("hero-3d-pending");
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -105,7 +127,7 @@
   </header>
 
   <main id="main">
-    <section class="hero hero--scene" id="top">
+    <section class="hero hero--scene" id="top" data-mode="svg">
       <div class="wrap hero__inner">
         <div class="hero__top">
           <div class="hero__intro">
@@ -221,5 +243,6 @@
   <script src="hero.js"></script>
   <script src="carousel.js"></script>
   <script src="script.js"></script>
+  <script type="module" src="hero3d.js"></script>
 </body>
 </html>

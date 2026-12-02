@@ -6,7 +6,7 @@ for (const [w, h] of [[1280, 800], [1440, 900]]) {
     await page.setViewportSize({ width: w, height: h });
     await page.emulateMedia({ reducedMotion: "reduce" });
     for (const href of ["#work", "#experience", "about.html", "#contact"]) {
-      await page.goto("/");
+      await page.goto("/?hero=svg");
       const box = await page.locator(`a.blk-link[href="${href}"] .blk-link__dot`).boundingBox();
       // The dot itself, and a point on the same top face just above it.
       for (const dy of [0, -12]) {
@@ -54,7 +54,7 @@ for (const [w, h] of [[1366, 768], [1280, 720], [1280, 800], [1440, 900]]) {
 test("callout labels stay at least 13px wherever they are shown (scaled by the real fit)", async ({ page }) => {
   for (const [w, h] of [[960, 600], [1024, 700], [1280, 720], [1366, 768], [1440, 900]]) {
     await page.setViewportSize({ width: w, height: h });
-    await page.goto("/");
+    await page.goto("/?hero=svg");
     const px = await page.evaluate(() => {
       const t = document.querySelector(".hero-scene .callout__text");
       if (getComputedStyle(t.closest(".callout")).display === "none") return null;

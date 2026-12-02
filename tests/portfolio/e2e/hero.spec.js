@@ -43,7 +43,7 @@ test("blocks are focusable in order", async ({ page }) => {
 
 test("Work block lands on the Work section below the nav", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/?hero=svg");
   await page.locator('a.blk-link[href="#work"] .blk-link__dot').click({ force: true });
   await expect(page).toHaveURL(/#work$/);
   await page.waitForTimeout(300);

@@ -526,3 +526,10 @@ a.more__name .icon { width: 0.9em; height: 0.9em; }
 
 /* The hero's fade is the divider; no extra rule under it. */
 .hero--scene + .section { border-top: 0; }
+
+/* ---------- 3D hero hand-off ---------- */
+
+/* While the 3D hero may still arrive, keep the SVG blocks still and hidden
+   (no entrance that would have to play twice); the links stay in place. */
+.hero-3d-pending .hero-scene .blk { visibility: hidden; animation: none; }
+.hero-3d-pending .hero-scene .blk-links { opacity: 0; }
