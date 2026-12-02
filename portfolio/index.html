@@ -3,233 +3,221 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ibrahim Tareq — Software Engineer</title>
-  <meta name="description" content="Ibrahim Tareq — Computer Engineering graduate (Alexandria University, 2026). Distributed systems, full-stack SaaS, HPC, and applied ML/NLP." />
+  <title>Ibrahim Tareq, Software Engineer</title>
+  <meta name="description" content="Ibrahim Tareq is a software engineer from Alexandria, Egypt, building backend systems, data pipelines and multi-tenant SaaS. Computer Engineering, Alexandria University 2026. Open to relocation." />
   <meta name="author" content="Ibrahim Tareq" />
-  <meta name="theme-color" content="#0a0c12" />
+  <meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0e161f" media="(prefers-color-scheme: dark)" />
 
-  <!-- Favicons -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 
-  <!-- ============================================================
-       IMPORTANT: og:url and og:image MUST be absolute URLs — social
-       scrapers (LinkedIn, WhatsApp, X, Slack) cannot fetch relative
-       paths. These point at the recommended GitHub Pages deploy.
-       If you host somewhere else, update SITE_URL below to match.
-       ============================================================ -->
+  <!-- og:url and og:image must be absolute: link-preview scrapers (LinkedIn,
+       WhatsApp, Slack) can't resolve relative paths. Update them if the
+       site ever moves away from ibrahimtareq952001.github.io. -->
   <link rel="canonical" href="https://ibrahimtareq952001.github.io/" />
-
-  <!-- Open Graph -->
-  <meta property="og:title" content="Ibrahim Tareq — Software Engineer" />
-  <meta property="og:description" content="Distributed Systems · Full-Stack SaaS · HPC · Applied ML/NLP — Computer Engineering, Alexandria University '26." />
-  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Ibrahim Tareq, Software Engineer" />
+  <meta property="og:description" content="Backend systems, data pipelines and multi-tenant SaaS. Computer Engineering, Alexandria University 2026. Open to relocation." />
+  <meta property="og:type" content="profile" />
   <meta property="og:url" content="https://ibrahimtareq952001.github.io/" />
   <meta property="og:image" content="https://ibrahimtareq952001.github.io/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Ibrahim Tareq — Software Engineer" />
-
-  <!-- Twitter / X -->
+  <meta property="og:image:alt" content="Ibrahim Tareq, Software Engineer" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Ibrahim Tareq — Software Engineer" />
-  <meta name="twitter:description" content="Distributed Systems · Full-Stack SaaS · HPC · Applied ML/NLP" />
+  <meta name="twitter:title" content="Ibrahim Tareq, Software Engineer" />
+  <meta name="twitter:description" content="Backend systems, data pipelines and multi-tenant SaaS. Open to relocation." />
   <meta name="twitter:image" content="https://ibrahimtareq952001.github.io/og.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Ibrahim Tareq",
+    "jobTitle": "Software Engineer",
+    "url": "https://ibrahimtareq952001.github.io/",
+    "email": "mailto:ibrahimtareq952@gmail.com",
+    "address": { "@type": "PostalAddress", "addressLocality": "Alexandria", "addressCountry": "EG" },
+    "alumniOf": { "@type": "CollegeOrUniversity", "name": "Alexandria University" },
+    "sameAs": [
+      "https://github.com/Ibrahimtareq952001",
+      "https://www.linkedin.com/in/ibrahimtareq9",
+      "https://medium.com/@ibrahimtarek_20588"
+    ]
+  }
+  </script>
+
+  <!-- Apply the saved or system theme before first paint, so it never flashes. -->
+  <script>
+    (function () {
+      var saved = localStorage.getItem("theme");
+      var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+    })();
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Progress bar -->
-  <div class="scroll-progress" id="scrollProgress"></div>
+  <!-- Icon sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></symbol>
+    <symbol id="i-linkedin" viewBox="0 0 24 24"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></symbol>
+    <symbol id="i-medium" viewBox="0 0 24 24"><path fill="currentColor" d="M13.54 12a6.8 6.8 0 0 1-6.77 6.82A6.8 6.8 0 0 1 0 12a6.8 6.8 0 0 1 6.77-6.82A6.8 6.8 0 0 1 13.54 12Zm7.42 0c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42ZM24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12Z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3.5 5.5h17v13h-17zM4 6l8 6.5L20 6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 3.5h3.5l1.7 4.3-2.2 1.4a11 11 0 0 0 6.8 6.8l1.4-2.2 4.3 1.7V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5Z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M14 5h5v5m0-5-8 8M17 14v4.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1H10"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2m0 15v2m9.5-9.5h-2m-15 0h-2m16.2-6.7-1.4 1.4M6.7 17.3l-1.4 1.4m13.4 0-1.4-1.4M6.7 6.7 5.3 5.3"/></g></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  </svg>
 
-  <!-- Nav -->
+  <a class="skip-link" href="#main">Skip to content</a>
+
   <header class="nav" id="nav">
-    <a href="#hero" class="nav__logo">IT<span>.</span></a>
-    <nav class="nav__links" id="navLinks">
-      <a href="#about">About</a>
-      <a href="#skills">Skills</a>
-      <a href="#projects">Projects</a>
-      <a href="#experience">Experience</a>
-      <a href="#education">Education</a>
-      <a href="#contact">Contact</a>
-    </nav>
-    <div class="nav__right">
-      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme"><i class="fa-solid fa-moon"></i></button>
-      <a class="btn btn--sm" href="resume.pdf" download><i class="fa-solid fa-download"></i> Résumé</a>
-      <button class="nav__burger" id="navBurger" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+    <div class="nav__inner">
+      <a href="#top" class="nav__name">Ibrahim Tareq</a>
+      <nav class="nav__links" id="navLinks" aria-label="Sections">
+        <a href="#experience">Experience</a>
+        <a href="#projects">Projects</a>
+        <a href="#skills">Skills</a>
+        <a href="#education">Education</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="nav__actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch to dark theme">
+          <svg class="icon"><use href="#i-moon"></use></svg>
+        </button>
+        <a class="btn btn--small" href="resume.pdf" download="Ibrahim-Tareq-Resume.pdf">
+          <svg class="icon"><use href="#i-download"></use></svg>Résumé
+        </a>
+        <button class="icon-btn nav__menu" id="navMenu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+          <svg class="icon"><use href="#i-menu"></use></svg>
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- Hero -->
-  <section class="hero" id="hero">
-    <div class="hero__glow"></div>
-    <div class="hero__inner">
-      <p class="hero__eyebrow"><span class="dot"></span> Available for entry-level / junior software engineering roles</p>
-      <h1 class="hero__name">Ibrahim Tareq</h1>
-      <h2 class="hero__role">
-        <span class="typed" id="typed"></span><span class="cursor">|</span>
-      </h2>
-      <p class="hero__tagline">
-        Computer Engineering graduate (Alexandria University, 2026) who builds
-        systems that scale — from distributed stream-processing pipelines to
-        full-stack SaaS, HPC solvers, and applied ML/NLP.
-      </p>
-      <div class="hero__cta">
-        <a class="btn btn--primary" href="#projects"><i class="fa-solid fa-diagram-project"></i> View Projects</a>
-        <a class="btn" href="#contact"><i class="fa-solid fa-paper-plane"></i> Get in Touch</a>
-      </div>
-      <div class="hero__socials">
-        <a href="https://github.com/Ibrahimtareq952001" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
-        <a href="https://www.linkedin.com/in/ibrahim-tareq-aaa403223/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
-        <a href="https://medium.com/@ibrahimtarek_20588" target="_blank" rel="noopener" aria-label="Medium"><i class="fa-brands fa-medium"></i></a>
-        <a href="mailto:ibrahimtareq952@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
-      </div>
-    </div>
-    <a href="#about" class="hero__scroll" aria-label="Scroll down"><i class="fa-solid fa-chevron-down"></i></a>
-  </section>
-
-  <main>
-    <!-- About -->
-    <section class="section" id="about">
-      <div class="section__head">
-        <span class="section__num">01</span>
-        <h2 class="section__title">About</h2>
-      </div>
-      <div class="about">
-        <div class="about__text">
-          <p>
-            I'm a Computer &amp; Systems Engineering graduate from
-            <strong>Alexandria University</strong> with hands-on experience taking
-            projects from architecture all the way to deployment. My work spans
-            <strong>distributed systems &amp; stream processing</strong> (Kafka, Spark,
-            Kubernetes), <strong>full-stack SaaS</strong> (TypeScript, React, Node.js,
-            PostgreSQL), <strong>high-performance computing</strong> (OpenMP, MPI), and
-            <strong>applied ML/NLP</strong> (PyTorch, LLM fine-tuning with Q-LoRA &amp; DPO).
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap hero__grid">
+        <div class="hero__intro">
+          <h1 class="hero__name">Ibrahim Tareq</h1>
+          <p class="hero__role">Software engineer. I build backend systems, data pipelines and multi-tenant SaaS, and I care most about the parts that have to be correct: tenant isolation, audit trails and data that flows without loss.</p>
+          <p class="hero__status">
+            Computer Engineering, Alexandria University, 2026.<br />
+            Based in Alexandria, Egypt. <strong>Open to relocation and available immediately.</strong>
           </p>
-          <p>
-            I love the moment an abstract architecture turns into a running system.
-            I'm now looking for an entry-level software engineering role where I can
-            contribute immediately and keep growing fast.
-          </p>
-          <ul class="about__meta">
-            <li><i class="fa-solid fa-location-dot"></i> Alexandria, Egypt</li>
-            <li><i class="fa-solid fa-graduation-cap"></i> B.S. Computer &amp; Systems Engineering, 2026</li>
-            <li><i class="fa-solid fa-shield-halved"></i> Military service postponed until 28</li>
-            <li><i class="fa-solid fa-language"></i> English (B+) · Arabic (native)</li>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="resume.pdf" download="Ibrahim-Tareq-Resume.pdf">
+              <svg class="icon"><use href="#i-download"></use></svg>Download résumé
+            </a>
+            <a class="btn" href="mailto:ibrahimtareq952@gmail.com">
+              <svg class="icon"><use href="#i-mail"></use></svg>Email me
+            </a>
+          </div>
+          <ul class="hero__links" aria-label="Profiles">
+            <li><a href="https://github.com/Ibrahimtareq952001" target="_blank" rel="noopener"><svg class="icon"><use href="#i-github"></use></svg>GitHub</a></li>
+            <li><a href="https://www.linkedin.com/in/ibrahimtareq9" target="_blank" rel="noopener"><svg class="icon"><use href="#i-linkedin"></use></svg>LinkedIn</a></li>
+            <li><a href="https://medium.com/@ibrahimtarek_20588" target="_blank" rel="noopener"><svg class="icon"><use href="#i-medium"></use></svg>Medium</a></li>
           </ul>
         </div>
-        <div class="about__stats">
-          <div class="stat"><span class="stat__num" data-target="8">0</span><span class="stat__label">Engineering Projects</span></div>
-          <div class="stat"><span class="stat__num" data-target="6">0</span><span class="stat__label">Certifications &amp; Training</span></div>
-          <div class="stat"><span class="stat__num" data-target="19" data-suffix="×">0</span><span class="stat__label">Query Speedup (Spark)</span></div>
-          <div class="stat"><span class="stat__num" data-target="95" data-suffix="%">0</span><span class="stat__label">Ethical Hacking Score</span></div>
-        </div>
+
+        <aside class="now" aria-labelledby="now-title">
+          <h2 class="now__title" id="now-title">What I'm working on</h2>
+          <p class="now__text">
+            I co-founded <strong>Daleelak</strong>, a cloud ERP for small businesses in Saudi Arabia, and I'm its founding engineer. Right now I'm implementing ZATCA e-invoicing: every invoice is signed and chained to the one before it, so the record can't be quietly rewritten.
+          </p>
+          <div class="chain" aria-hidden="true">
+            <div class="chain__block"><span class="chain__name">Invoice 41</span><span class="chain__hash">prev 5b0d…</span><span class="chain__hash chain__hash--own">hash 9f3c…</span></div>
+            <div class="chain__link"></div>
+            <div class="chain__block"><span class="chain__name">Invoice 42</span><span class="chain__hash">prev 9f3c…</span><span class="chain__hash chain__hash--own">hash a71e…</span></div>
+            <div class="chain__link"></div>
+            <div class="chain__block chain__block--new"><span class="chain__name">Invoice 43</span><span class="chain__hash">prev a71e…</span><span class="chain__hash chain__hash--own">signing</span></div>
+          </div>
+          <a class="now__more" href="#experience">Read about the work at Daleelak</a>
+        </aside>
       </div>
     </section>
 
-    <!-- Skills -->
-    <section class="section" id="skills">
-      <div class="section__head">
-        <span class="section__num">02</span>
-        <h2 class="section__title">Skills &amp; Tools</h2>
-      </div>
-      <div class="skills" id="skillsGrid">
-        <!-- injected by JS -->
+    <section class="section" id="experience" aria-labelledby="experience-title">
+      <div class="wrap section__grid">
+        <h2 class="section__title" id="experience-title">Experience</h2>
+        <div class="section__body" id="experienceList"></div>
       </div>
     </section>
 
-    <!-- Projects -->
-    <section class="section" id="projects">
-      <div class="section__head">
-        <span class="section__num">03</span>
-        <h2 class="section__title">Projects</h2>
-      </div>
-      <div class="projects__filters" id="projectFilters"></div>
-      <div class="projects" id="projectsGrid">
-        <!-- injected by JS -->
-      </div>
-      <p class="projects__more">
-        <a href="https://github.com/Ibrahimtareq952001?tab=repositories" target="_blank" rel="noopener">
-          <i class="fa-brands fa-github"></i> See everything on GitHub <i class="fa-solid fa-arrow-right"></i>
-        </a>
-      </p>
-    </section>
-
-    <!-- Experience -->
-    <section class="section" id="experience">
-      <div class="section__head">
-        <span class="section__num">04</span>
-        <h2 class="section__title">Experience &amp; Training</h2>
-      </div>
-      <div class="timeline" id="timeline"></div>
-    </section>
-
-    <!-- Education -->
-    <section class="section" id="education">
-      <div class="section__head">
-        <span class="section__num">05</span>
-        <h2 class="section__title">Education</h2>
-      </div>
-      <div class="edu">
-        <div class="edu__card">
-          <div class="edu__icon"><i class="fa-solid fa-graduation-cap"></i></div>
-          <div>
-            <h3>B.S. in Computer &amp; Systems Engineering</h3>
-            <p class="edu__inst">Alexandria University, Faculty of Engineering · Alexandria, Egypt</p>
-            <p class="edu__meta">Sept 2021 — Jun 2026 · Grade: <strong>Good</strong></p>
+    <section class="section" id="projects" aria-labelledby="projects-title">
+      <div class="wrap section__grid">
+        <h2 class="section__title" id="projects-title">Projects</h2>
+        <div class="section__body">
+          <div id="projectList"></div>
+          <div class="more">
+            <h3 class="more__title">Smaller projects and coursework</h3>
+            <ul class="more__list" id="moreList"></ul>
+            <a class="text-link" href="https://github.com/Ibrahimtareq952001?tab=repositories" target="_blank" rel="noopener">
+              <svg class="icon"><use href="#i-github"></use></svg>All repositories on GitHub
+            </a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Contact -->
-    <section class="section section--contact" id="contact">
-      <div class="section__head section__head--center">
-        <span class="section__num">06</span>
-        <h2 class="section__title">Let's build something</h2>
+    <section class="section" id="skills" aria-labelledby="skills-title">
+      <div class="wrap section__grid">
+        <h2 class="section__title" id="skills-title">Skills</h2>
+        <dl class="section__body skills" id="skillList"></dl>
       </div>
-      <p class="contact__lead">
-        I'm actively looking for software engineering opportunities. The fastest way
-        to reach me is email — I usually reply within a day.
-      </p>
-      <div class="contact__grid">
-        <a class="contact__card" href="mailto:ibrahimtareq952@gmail.com">
-          <i class="fa-solid fa-envelope"></i>
-          <span class="contact__label">Email</span>
-          <span class="contact__val">ibrahimtareq952@gmail.com</span>
-        </a>
-        <a class="contact__card" href="tel:+201281619718">
-          <i class="fa-solid fa-phone"></i>
-          <span class="contact__label">Phone</span>
-          <span class="contact__val">+20 128 161 9718</span>
-        </a>
-        <a class="contact__card" href="https://www.linkedin.com/in/ibrahim-tareq-aaa403223/" target="_blank" rel="noopener">
-          <i class="fa-brands fa-linkedin"></i>
-          <span class="contact__label">LinkedIn</span>
-          <span class="contact__val">ibrahim-tareq</span>
-        </a>
-        <a class="contact__card" href="https://github.com/Ibrahimtareq952001" target="_blank" rel="noopener">
-          <i class="fa-brands fa-github"></i>
-          <span class="contact__label">GitHub</span>
-          <span class="contact__val">Ibrahimtareq952001</span>
-        </a>
+    </section>
+
+    <section class="section" id="education" aria-labelledby="education-title">
+      <div class="wrap section__grid">
+        <h2 class="section__title" id="education-title">Education</h2>
+        <div class="section__body">
+          <div class="entry entry--compact">
+            <div class="entry__head">
+              <h3 class="entry__role">B.S. in Computer and Systems Engineering</h3>
+              <p class="entry__date">Sept 2021 – Jun 2026</p>
+            </div>
+            <p class="entry__org">Alexandria University, Faculty of Engineering</p>
+          </div>
+          <h3 class="sub-title">Certifications</h3>
+          <ul class="certs" id="certList"></ul>
+          <h3 class="sub-title">Languages</h3>
+          <p class="plain">Arabic (native) and English (professional working proficiency, B2).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section contact" id="contact" aria-labelledby="contact-title">
+      <div class="wrap section__grid">
+        <h2 class="section__title" id="contact-title">Contact</h2>
+        <div class="section__body">
+          <p class="contact__lead">I'm looking for a junior software engineering role, in Egypt or abroad. Email is the quickest way to reach me.</p>
+          <a class="contact__email" href="mailto:ibrahimtareq952@gmail.com">ibrahimtareq952@gmail.com</a>
+          <ul class="contact__list">
+            <li><svg class="icon"><use href="#i-phone"></use></svg><a href="tel:+201281619718">+20 128 161 9718</a></li>
+            <li><svg class="icon"><use href="#i-linkedin"></use></svg><a href="https://www.linkedin.com/in/ibrahimtareq9" target="_blank" rel="noopener">linkedin.com/in/ibrahimtareq9</a></li>
+            <li><svg class="icon"><use href="#i-github"></use></svg><a href="https://github.com/Ibrahimtareq952001" target="_blank" rel="noopener">github.com/Ibrahimtareq952001</a></li>
+          </ul>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
-    <p>© <span id="year"></span> Ibrahim Tareq · Built with plain HTML, CSS &amp; JS.</p>
-    <div class="footer__socials">
-      <a href="https://github.com/Ibrahimtareq952001" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
-      <a href="https://www.linkedin.com/in/ibrahim-tareq-aaa403223/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
-      <a href="https://medium.com/@ibrahimtarek_20588" target="_blank" rel="noopener" aria-label="Medium"><i class="fa-brands fa-medium"></i></a>
+    <div class="wrap footer__inner">
+      <p>© <span id="year">2026</span> Ibrahim Tareq</p>
+      <p>Hand-written HTML, CSS and JavaScript. <a href="https://github.com/Ibrahimtareq952001/Resume/tree/main/portfolio" target="_blank" rel="noopener">View source</a></p>
     </div>
   </footer>
+
+  <noscript><p class="noscript">This page needs JavaScript to list experience and projects. You can <a href="resume.pdf">download the résumé (PDF)</a> instead.</p></noscript>
 
   <script src="data.js"></script>
   <script src="script.js"></script>

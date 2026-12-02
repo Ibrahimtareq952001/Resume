@@ -1,7 +1,8 @@
 # Ibrahim Tareq — Portfolio
 
 A single-page, dependency-free portfolio site (plain HTML/CSS/JS) that mirrors my
-résumé and links every project on my GitHub.
+résumé and links every project on my GitHub. The only external request is the
+IBM Plex Sans web font; icons are inline SVG.
 
 ## Structure
 
@@ -9,12 +10,17 @@ résumé and links every project on my GitHub.
 |------|---------|
 | `index.html` | Page markup and section layout |
 | `styles.css` | All styling, dark/light themes, responsive rules |
-| `data.js` | **Single source of truth** — projects, skills, experience |
-| `script.js` | Rendering + interactions (filters, typing, reveal, counters) |
-| `resume.pdf` | Downloadable résumé (wired to the "Résumé" button) |
+| `data.js` | **Single source of truth**: experience, projects, skills, certifications |
+| `script.js` | Renders `data.js`; theme toggle, mobile menu, current section in the nav |
+| `resume.pdf` | Downloadable résumé (copy of the compiled `../resume.pdf`) |
+| `og.png` | 1200×630 link-preview card (LinkedIn, WhatsApp, Slack) |
+| `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` | Site icons |
 
-To update content, edit **`data.js`** — no HTML changes needed. Refresh `resume.pdf`
-whenever the LaTeX résumé is recompiled.
+Projects and experience entries can carry a `flow` array, which draws the small
+architecture diagram under the description (see the comment at the top of `data.js`).
+
+To update content, edit **`data.js`**; no HTML changes needed. Keep it in step with
+`cv/*.tex`, and copy `../resume.pdf` here whenever the LaTeX résumé is recompiled.
 
 ## Preview locally
 

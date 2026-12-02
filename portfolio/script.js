@@ -1,252 +1,168 @@
 // =============================================================
-//  Portfolio behaviour: render content, interactions, effects.
+//  Renders the content in data.js and wires up the few interactions
+//  (theme, mobile menu, active section in the nav).
 // =============================================================
 
-/* ---------- Year ---------- */
-document.getElementById("year").textContent = new Date().getFullYear();
+const esc = (s) =>
+  String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-/* ---------- Reveal on scroll (declared first — used by renderers below) ---------- */
-let revealObserver;
-function observeReveals() {
-  const supported = "IntersectionObserver" in window;
-  if (!supported) {
-    document.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-visible"));
-    return;
-  }
-  if (!revealObserver) {
-    revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((en) => {
-          if (en.isIntersecting) {
-            en.target.classList.add("is-visible");
-            revealObserver.unobserve(en.target);
-          }
-        });
-      },
-      { threshold: 0.12 }
-    );
-  }
-  document.querySelectorAll(".reveal:not(.is-visible)").forEach((el) => revealObserver.observe(el));
-}
-// Safety net: if anything prevents the observer from firing, show everything.
-window.addEventListener("load", () => {
-  setTimeout(() => document.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-visible")), 1500);
-});
+const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 
-/* ---------- Typed role rotator ---------- */
-(function typeLoop() {
-  const el = document.getElementById("typed");
-  if (!el) return;
-  let ri = 0, ci = 0, deleting = false;
+/* ---------- Building blocks ---------- */
 
-  function tick() {
-    const word = ROLES[ri];
-    el.textContent = word.slice(0, ci);
-    if (!deleting) {
-      if (ci < word.length) { ci++; return setTimeout(tick, 70); }
-      deleting = true;
-      return setTimeout(tick, 1600);
-    } else {
-      if (ci > 0) { ci--; return setTimeout(tick, 35); }
-      deleting = false;
-      ri = (ri + 1) % ROLES.length;
-      return setTimeout(tick, 300);
-    }
-  }
-  tick();
-})();
-
-/* ---------- Skills ---------- */
-(function renderSkills() {
-  const grid = document.getElementById("skillsGrid");
-  grid.innerHTML = SKILLS.map(
-    (s) => `
-    <div class="skill-card reveal">
-      <div class="skill-card__head">
-        <i class="${s.icon}"></i>
-        <h3>${s.group}</h3>
-      </div>
-      <div class="skill-card__tags">
-        ${s.items.map((i) => `<span>${i}</span>`).join("")}
-      </div>
-    </div>`
-  ).join("");
-})();
-
-/* ---------- Projects + filters ---------- */
-(function renderProjects() {
-  const grid = document.getElementById("projectsGrid");
-  const filters = document.getElementById("projectFilters");
-
-  const tagSet = ["All", ...new Set(PROJECTS.flatMap((p) => p.tags))];
-  filters.innerHTML = tagSet
+// A left-to-right diagram of how a system works. Read as a list by screen readers.
+function flow(steps, label) {
+  if (!steps || !steps.length) return "";
+  const items = steps
+    .map((s) => (typeof s === "string" ? { name: s } : s))
     .map(
-      (t, i) =>
-        `<button class="chip ${i === 0 ? "chip--active" : ""}" data-tag="${t}">${t}</button>`
+      (s) => `<li class="flow__step"><span class="flow__name">${esc(s.name)}</span>${
+        s.note ? `<span class="flow__note">${esc(s.note)}</span>` : ""
+      }</li>`
     )
     .join("");
+  return `<ol class="flow" aria-label="${esc(label)}">${items}</ol>`;
+}
 
-  function card(p) {
-    return `
-    <article class="project ${p.featured ? "project--featured" : ""} reveal" data-tags="${p.tags.join(",")}">
-      ${p.featured ? '<span class="project__badge"><i class="fa-solid fa-star"></i> Featured</span>' : ""}
-      <div class="project__top">
-        <div class="project__tags">${p.tags.map((t) => `<span>${t}</span>`).join("")}</div>
-        <span class="project__year">${p.year}</span>
-      </div>
-      <h3 class="project__title">${p.title}</h3>
-      <p class="project__subtitle">${p.subtitle}</p>
-      <p class="project__desc">${p.description}</p>
-      <div class="project__tech">${p.tech.map((t) => `<code>${t}</code>`).join("")}</div>
-      <div class="project__links">
-        ${
-          p.links.length
-            ? p.links
-                .map(
-                  (l) =>
-                    `<a href="${l.url}" target="_blank" rel="noopener"><i class="${l.icon}"></i> ${l.label}</a>`
-                )
-                .join("")
-            : '<span class="project__nolink"><i class="fa-solid fa-lock"></i> Private / coursework</span>'
-        }
-      </div>
-    </article>`;
+const stack = (items) =>
+  items && items.length
+    ? `<p class="stack"><span class="stack__label">Built with</span> ${items.map(esc).join(", ")}</p>`
+    : "";
+
+/* ---------- Experience ---------- */
+
+document.getElementById("experienceList").innerHTML = EXPERIENCE.map(
+  (e) => `
+  <article class="entry">
+    <div class="entry__head">
+      <h3 class="entry__role">${esc(e.role)}</h3>
+      <p class="entry__date">${esc(e.date)}</p>
+    </div>
+    <p class="entry__org"><strong>${esc(e.org)}</strong>${e.orgNote ? `, ${esc(e.orgNote)}` : ""}<span class="entry__place">${esc(e.place)}</span></p>
+    ${e.summary ? `<p class="entry__summary">${esc(e.summary)}</p>` : ""}
+    ${flow(e.flow, `How an invoice is issued at ${e.org}`)}
+    <ul class="entry__points">${e.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
+    ${stack(e.stack)}
+  </article>`
+).join("");
+
+/* ---------- Projects ---------- */
+
+document.getElementById("projectList").innerHTML = PROJECTS.map(
+  (p) => `
+  <article class="project">
+    <div class="project__head">
+      <h3 class="project__title">${esc(p.title)}</h3>
+      <p class="project__year">${esc(p.year)}</p>
+    </div>
+    <p class="project__area">${esc(p.area)}</p>
+    <p class="project__desc">${esc(p.description)}</p>
+    ${flow(p.flow, `How ${p.title} works`)}
+    ${stack(p.stack)}
+    <p class="project__links">${
+      p.links.length
+        ? p.links
+            .map(
+              (l) =>
+                `<a class="text-link" href="${esc(l.url)}" target="_blank" rel="noopener">${icon("github")}${esc(l.label)}<span class="sr-only"> for ${esc(p.title)} on GitHub</span></a>`
+            )
+            .join("")
+        : `<span class="project__private">Course project, source not public</span>`
+    }</p>
+  </article>`
+).join("");
+
+document.getElementById("moreList").innerHTML = MORE_PROJECTS.map(
+  (p) => `
+  <li>
+    ${
+      p.url
+        ? `<a class="more__name" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}${icon("external")}</a>`
+        : `<span class="more__name">${esc(p.title)}</span>`
+    }
+    <span class="more__desc">${esc(p.description)}</span>
+  </li>`
+).join("");
+
+/* ---------- Skills, certifications ---------- */
+
+document.getElementById("skillList").innerHTML = SKILLS.map(
+  (s) => `<div class="skills__row"><dt>${esc(s.group)}</dt><dd>${s.items.map(esc).join(", ")}</dd></div>`
+).join("");
+
+document.getElementById("certList").innerHTML = CERTIFICATIONS.map(
+  (c) => `<li><span class="certs__name">${esc(c.name)}</span><span class="certs__meta">${esc(c.issuer)}, ${esc(c.date)}</span></li>`
+).join("");
+
+document.getElementById("year").textContent = new Date().getFullYear();
+
+/* ---------- Theme ---------- */
+
+(function theme() {
+  const root = document.documentElement;
+  const btn = document.getElementById("themeToggle");
+  const use = btn.querySelector("use");
+
+  function sync() {
+    const dark = root.dataset.theme === "dark";
+    use.setAttribute("href", dark ? "#i-sun" : "#i-moon");
+    btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
   }
 
-  function paint(tag) {
-    const list = tag === "All" ? PROJECTS : PROJECTS.filter((p) => p.tags.includes(tag));
-    grid.innerHTML = list.map(card).join("");
-    observeReveals();
-  }
-
-  filters.addEventListener("click", (e) => {
-    const btn = e.target.closest(".chip");
-    if (!btn) return;
-    filters.querySelectorAll(".chip").forEach((c) => c.classList.remove("chip--active"));
-    btn.classList.add("chip--active");
-    paint(btn.dataset.tag);
+  btn.addEventListener("click", () => {
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    localStorage.setItem("theme", root.dataset.theme);
+    sync();
   });
 
-  paint("All");
+  // Follow the system setting until the visitor picks a theme themselves.
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+    if (localStorage.getItem("theme")) return;
+    root.dataset.theme = e.matches ? "dark" : "light";
+    sync();
+  });
+
+  sync();
 })();
 
-/* ---------- Experience timeline ---------- */
-(function renderTimeline() {
-  const tl = document.getElementById("timeline");
-  tl.innerHTML = EXPERIENCE.map(
-    (e) => `
-    <div class="tl-item reveal">
-      <div class="tl-item__dot ${e.kind === "training" ? "tl-item__dot--alt" : ""}"></div>
-      <div class="tl-item__card">
-        <div class="tl-item__head">
-          <h3>${e.role}</h3>
-          <span class="tl-item__kind ${e.kind === "training" ? "is-training" : "is-work"}">
-            ${e.kind === "training" ? "Training / Cert" : "Work"}
-          </span>
-        </div>
-        <p class="tl-item__meta">
-          <strong>${e.org}</strong>${e.place ? ` · ${e.place}` : ""} · ${e.date}
-        </p>
-        <ul>${e.points.map((p) => `<li>${p}</li>`).join("")}</ul>
-      </div>
-    </div>`
-  ).join("");
+/* ---------- Mobile menu ---------- */
+
+(function menu() {
+  const btn = document.getElementById("navMenu");
+  const links = document.getElementById("navLinks");
+
+  function set(open) {
+    links.classList.toggle("is-open", open);
+    btn.setAttribute("aria-expanded", String(open));
+    btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  }
+
+  btn.addEventListener("click", () => set(!links.classList.contains("is-open")));
+  links.addEventListener("click", (e) => e.target.closest("a") && set(false));
+  document.addEventListener("keydown", (e) => e.key === "Escape" && set(false));
 })();
 
-/* ---------- Kick off reveals for statically-present elements ---------- */
-observeReveals();
+/* ---------- Current section in the nav ---------- */
 
-/* ---------- Stat counters ---------- */
-(function counters() {
-  const stats = document.querySelectorAll(".stat__num");
+(function activeSection() {
+  if (!("IntersectionObserver" in window)) return;
+  const links = new Map(
+    [...document.querySelectorAll(".nav__links a")].map((a) => [a.getAttribute("href").slice(1), a])
+  );
   const obs = new IntersectionObserver(
     (entries) => {
       entries.forEach((en) => {
         if (!en.isIntersecting) return;
-        const el = en.target;
-        const target = +el.dataset.target;
-        const suffix = el.dataset.suffix || "";
-        let cur = 0;
-        const step = Math.max(1, Math.round(target / 40));
-        const t = setInterval(() => {
-          cur += step;
-          if (cur >= target) { cur = target; clearInterval(t); }
-          el.textContent = cur + suffix;
-        }, 28);
-        obs.unobserve(el);
+        links.forEach((a, id) => {
+          if (id === en.target.id) a.setAttribute("aria-current", "true");
+          else a.removeAttribute("aria-current");
+        });
       });
     },
-    { threshold: 0.5 }
+    { rootMargin: "-45% 0px -50% 0px" }
   );
-  stats.forEach((s) => obs.observe(s));
-})();
-
-/* ---------- Scroll progress + nav state ---------- */
-(function scrollFx() {
-  const bar = document.getElementById("scrollProgress");
-  const nav = document.getElementById("nav");
-  const links = [...document.querySelectorAll(".nav__links a")];
-  const sections = links
-    .map((a) => document.querySelector(a.getAttribute("href")))
-    .filter(Boolean);
-
-  function onScroll() {
-    const h = document.documentElement;
-    const scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight);
-    bar.style.transform = `scaleX(${scrolled})`;
-    nav.classList.toggle("nav--solid", h.scrollTop > 40);
-
-    let active = sections[0];
-    for (const s of sections) {
-      if (s.getBoundingClientRect().top <= 120) active = s;
-    }
-    links.forEach((l) =>
-      l.classList.toggle("is-active", l.getAttribute("href") === "#" + active?.id)
-    );
-  }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-})();
-
-/* ---------- Mobile menu ---------- */
-(function mobileMenu() {
-  const burger = document.getElementById("navBurger");
-  const links = document.getElementById("navLinks");
-  burger.addEventListener("click", () => links.classList.toggle("nav__links--open"));
-  links.addEventListener("click", (e) => {
-    if (e.target.tagName === "A") links.classList.remove("nav__links--open");
+  links.forEach((_, id) => {
+    const el = document.getElementById(id);
+    if (el) obs.observe(el);
   });
 })();
-
-/* ---------- Theme toggle (persists) ---------- */
-(function theme() {
-  const btn = document.getElementById("themeToggle");
-  const icon = btn.querySelector("i");
-  const saved = localStorage.getItem("theme");
-  if (saved === "light") document.documentElement.classList.add("light");
-  syncIcon();
-  btn.addEventListener("click", () => {
-    document.documentElement.classList.toggle("light");
-    localStorage.setItem(
-      "theme",
-      document.documentElement.classList.contains("light") ? "light" : "dark"
-    );
-    syncIcon();
-  });
-  function syncIcon() {
-    const light = document.documentElement.classList.contains("light");
-    icon.className = light ? "fa-solid fa-sun" : "fa-solid fa-moon";
-  }
-})();
-
-/* ---------- Smooth anchor scroll ---------- */
-document.querySelectorAll('a[href^="#"]').forEach((a) => {
-  a.addEventListener("click", (e) => {
-    const id = a.getAttribute("href");
-    if (id.length < 2) return;
-    const target = document.querySelector(id);
-    if (!target) return;
-    e.preventDefault();
-    target.scrollIntoView({ behavior: "smooth" });
-  });
-});
