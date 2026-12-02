@@ -35,6 +35,12 @@ const COLORS = { top: "#224aa6", right: "#102f78", left: "#0a225c", hot: "#3f6fd
 function start(THREE) {
   const svg = hero.querySelector("svg.hero-scene");
   const links = [...svg.querySelectorAll("a.blk-link")].sort((a, b) => a.dataset.k - b.dataset.k);
+  // Where the SVG hero draws each label's dot and line, to restore on hand-back.
+  const svgGeometry = links.map((a) => {
+    const dot = a.querySelector(".blk-link__dot");
+    return { cx: dot.getAttribute("cx"), cy: dot.getAttribute("cy"), points: a.querySelector(".callout__line").getAttribute("points") };
+  });
+  let torn = false;
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -273,18 +279,20 @@ function start(THREE) {
   }
 
   hero.addEventListener("pointermove", (e) => {
+    if (torn) return;
     const label = e.target.closest?.("a.blk-link");
     const k = label ? +label.dataset.k : e.target === canvas ? pick(e.clientX, e.clientY) : null;
     setHot(k);
     hero.classList.toggle("is-pointing", e.target === canvas && k !== null);
   });
   hero.addEventListener("pointerleave", () => {
+    if (torn) return;
     setHot(null);
     hero.classList.remove("is-pointing");
   });
   for (const a of links) {
-    a.addEventListener("focus", () => setHot(+a.dataset.k));
-    a.addEventListener("blur", () => setHot(null));
+    a.addEventListener("focus", () => !torn && setHot(+a.dataset.k));
+    a.addEventListener("blur", () => !torn && setHot(null));
   }
   canvas.addEventListener("click", (e) => {
     const k = pick(e.clientX, e.clientY);
@@ -293,21 +301,23 @@ function start(THREE) {
   // Section links dive too; modified clicks (new tab, etc.) keep normal link behaviour.
   for (const a of links) {
     a.addEventListener("click", (e) => {
-      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (torn || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       dive(+a.dataset.k);
     });
     a.addEventListener("keydown", (e) => {
-      if (e.key !== "Enter") return;
+      if (torn || e.key !== "Enter") return;
       e.preventDefault();
       dive(+a.dataset.k);
     });
   }
 
-  new ResizeObserver(() => {
+  const resizer = new ResizeObserver(() => {
+    if (torn) return;
     fit();
     requestRender();
-  }).observe(hero);
+  });
+  resizer.observe(hero);
 
   // ---- Movements.
   let anim = null;
@@ -494,6 +504,38 @@ function start(THREE) {
       settled = true;
     }
     root.classList.remove("hero-3d-pending");
+  }
+
+  // ---- Hand back to the SVG hero: lost graphics context, or the window/device no
+  //      longer qualifies (too small, touch, reduced motion).
+  function teardown() {
+    if (torn) return;
+    torn = true;
+    if (anim) cancelAnimationFrame(anim.raf);
+    if (raf) cancelAnimationFrame(raf);
+    resizer.disconnect();
+    renderer.dispose();
+    canvas.remove();
+    tiles.remove();
+    viewBox.hidden = true;
+    overlay?.classList.remove("is-on");
+    links.forEach((a, i) => {
+      a.classList.remove("is-hot");
+      const dot = a.querySelector(".blk-link__dot");
+      dot.setAttribute("cx", svgGeometry[i].cx);
+      dot.setAttribute("cy", svgGeometry[i].cy);
+      a.querySelector(".callout__line").setAttribute("points", svgGeometry[i].points);
+    });
+    hero.classList.remove("labels-on", "is-flat", "is-diving", "is-pointing", "is-crossfading");
+    useSvg();
+  }
+  canvas.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
+    teardown();
+  });
+  for (const q of ["(min-width: 960px) and (min-height: 720px)", "(hover: hover) and (pointer: fine)", "(prefers-reduced-motion: no-preference)"]) {
+    const mq = matchMedia(q);
+    mq.addEventListener("change", () => !mq.matches && teardown());
   }
 
   window.__hero3d = { pick, settled: () => settled, requestRender };

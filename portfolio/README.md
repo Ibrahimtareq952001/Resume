@@ -21,6 +21,8 @@ as an animated diagram.
 | `diagram.js` | Turns a `flow` array into an SVG diagram (plus a screen-reader list) |
 | `carousel.js` | Carousel behaviour: buttons, arrow keys, swipe, counter |
 | `hero.js` | The hero's isometric "server stack" SVG; four blocks link to the page's sections |
+| `hero3d.js` | Desktop-only 3D version of the hero (three.js): unfolds from a flat plan, dives into a block to reach its section, 2D/3D toggle. Falls back to the SVG hero on any failure |
+| `vendor/three.module.min.js` | three.js 0.187.0, self-hosted (MIT, `vendor/LICENSE-three.txt`). Bundled and minified once with esbuild from the npm package; do not edit |
 | `script.js` | Renders `data.js` into whichever page is open; theme, menu, active nav, animations |
 | `resume.pdf` | Downloadable résumé (copy of the compiled `../resume.pdf`) |
 | `og.png` | 1200×630 link-preview card (LinkedIn, WhatsApp, Slack) |
@@ -32,6 +34,19 @@ carousel (see the comment at the top of `data.js`). In `ABOUT.story` and
 
 To update content, edit **`data.js`**; no HTML changes needed. Keep it in step with
 `cv/*.tex`, and copy `../resume.pdf` here whenever the LaTeX résumé is recompiled.
+
+## The 3D hero
+
+Only desktops with a mouse, a window of at least 960×720 and animations allowed get
+the 3D hero (a check in the `<head>` of `index.html`). Phones, tablets, small windows,
+reduced motion, and any failure (no WebGL, three.js not loading within 1.5 s, a lost
+graphics context) keep the SVG hero. Add `?hero=svg` to the URL to force the SVG hero.
+three.js adds about 190 KB (gzipped) for desktop visitors and loads after the page is
+already visible.
+
+To update three.js: in `tests/portfolio`, `npm i -D three@<version>`, then
+`npx esbuild node_modules/three/build/three.module.js --bundle --minify --format=esm --legal-comments=none --outfile=../../portfolio/vendor/three.module.min.js`
+and keep the licence header line at the top of the file.
 
 ## Preview locally
 
