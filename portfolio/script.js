@@ -12,6 +12,10 @@ const stack = (items) =>
     ? `<p class="stack"><span class="stack__label">Built with</span> ${items.map(esc).join(", ")}</p>`
     : "";
 
+// Diagrams run top to bottom on phones.
+const PHONE = matchMedia("(max-width: 719px)");
+const flowOrientation = () => (PHONE.matches ? "vertical" : "horizontal");
+
 /* ---------- Experience ---------- */
 
 if ($("experienceList")) {
@@ -24,7 +28,7 @@ if ($("experienceList")) {
     </div>
     <p class="entry__org"><strong>${esc(e.org)}</strong>${e.orgNote ? `, ${esc(e.orgNote)}` : ""}<span class="entry__place">${esc(e.place)}</span></p>
     ${e.summary ? `<p class="entry__summary">${esc(e.summary)}</p>` : ""}
-    ${e.flow ? renderFlow(e.flow, { orientation: "horizontal", label: `How an invoice is issued at ${e.org}` }) : ""}
+    ${e.flow ? renderFlow(e.flow, { orientation: flowOrientation(), label: `How an invoice is issued at ${e.org}` }) : ""}
     <ul class="entry__points">${e.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
     ${stack(e.stack)}
   </article>`
@@ -32,9 +36,6 @@ if ($("experienceList")) {
 }
 
 /* ---------- Work carousel ---------- */
-
-const PHONE = matchMedia("(max-width: 719px)");
-const flowOrientation = () => (PHONE.matches ? "vertical" : "horizontal");
 
 function projectLinks(p) {
   if (!p.links.length) return `<p class="slide__links"><span class="slide__private">Course project, source not public</span></p>`;
@@ -76,7 +77,19 @@ if ($("workCarousel")) {
       ).join("")}
     </div>
   </div>`;
-  initCarousel($("workCarousel").querySelector(".carousel"));
+  const carousel = $("workCarousel").querySelector(".carousel");
+  // Only the centred project's diagram plays.
+  carousel.addEventListener("slidechange", (e) => {
+    carousel.querySelectorAll(".slide").forEach((s, k) =>
+      s.querySelector(".flow").classList.toggle("is-playing", k === e.detail.index)
+    );
+  });
+  initCarousel(carousel);
+
+  // Pause the travelling dot while the carousel is off-screen.
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([en]) => carousel.classList.toggle("is-offscreen", !en.isIntersecting)).observe(carousel);
+  }
 }
 
 /* ---------- Smaller projects ---------- */
@@ -190,4 +203,64 @@ if ($("year")) $("year").textContent = new Date().getFullYear();
   const sync = () => nav.classList.toggle("is-scrolled", window.scrollY > 8);
   window.addEventListener("scroll", sync, { passive: true });
   sync();
+})();
+
+/* ---------- Diagrams: play when seen, redraw on phone/desktop switch ---------- */
+
+(function experienceDiagrams() {
+  const figs = document.querySelectorAll("#experience .flow");
+  if (!figs.length || !("IntersectionObserver" in window)) return;
+  const obs = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        en.target.classList.replace("is-waiting", "is-playing");
+        obs.unobserve(en.target);
+      }),
+    { threshold: 0.5 }
+  );
+  figs.forEach((f) => {
+    f.classList.add("is-waiting");
+    obs.observe(f);
+  });
+})();
+
+PHONE.addEventListener("change", () => {
+  const swap = (fig, steps, label) => {
+    const state = ["is-playing", "is-waiting"].filter((c) => fig.classList.contains(c));
+    fig.outerHTML = renderFlow(steps, { orientation: flowOrientation(), label });
+    return state;
+  };
+  document.querySelectorAll("#workCarousel .slide").forEach((slide, k) => {
+    const fig = slide.querySelector(".flow");
+    const state = swap(fig, PROJECTS[k].flow, `How ${PROJECTS[k].title} works`);
+    slide.querySelector(".flow").classList.add(...state);
+  });
+  document.querySelectorAll("#experience .entry").forEach((entry, k) => {
+    const fig = entry.querySelector(".flow");
+    if (!fig) return;
+    const e = EXPERIENCE[k];
+    const state = swap(fig, e.flow, `How an invoice is issued at ${e.org}`);
+    entry.querySelector(".flow").classList.add(...state);
+  });
+});
+
+/* ---------- Sections fade in once ---------- */
+
+(function reveal() {
+  if (!("IntersectionObserver" in window)) return;
+  const items = document.querySelectorAll(".section > .wrap");
+  const obs = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        en.target.classList.add("is-in");
+        obs.unobserve(en.target);
+      }),
+    { rootMargin: "0px 0px -10% 0px" }
+  );
+  items.forEach((el) => {
+    el.classList.add("reveal");
+    obs.observe(el);
+  });
 })();

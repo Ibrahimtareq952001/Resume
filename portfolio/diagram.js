@@ -58,8 +58,8 @@ function renderFlow(steps, { orientation, label }) {
 
   const edgeSvg = edges
     .map(
-      (e) =>
-        `<line class="flow__edge" pathLength="1" x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" marker-end="url(#${id})"/>`
+      (e, i) =>
+        `<line class="flow__edge" style="--i:${i}" pathLength="1" x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" marker-end="url(#${id})"/>`
     )
     .join("");
 
@@ -85,7 +85,7 @@ function renderFlow(steps, { orientation, label }) {
   return (
     `<figure class="flow" data-orientation="${o}" style="--steps:${nodes.length}">` +
     `<svg class="flow__svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" aria-hidden="true" focusable="false">` +
-    `${marker}${edgeSvg}${nodeSvg}${dot}</svg>` +
+    `${marker}${edgeSvg}${dot}${nodeSvg}</svg>` +
     `<ol class="sr-only" aria-label="${_esc(label)}">${list}</ol>` +
     `</figure>`
   );

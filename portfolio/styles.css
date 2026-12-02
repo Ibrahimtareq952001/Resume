@@ -211,6 +211,39 @@ a:hover { text-decoration-thickness: 2px; }
 .flow__note { fill: var(--ink-muted); font: 500 12.5px var(--font); text-anchor: middle; }
 .flow__dot { fill: currentColor; opacity: 0; }
 
+/* Draw-in: plays each time a diagram gets .is-playing (the active slide,
+   or the Experience diagram once it scrolls into view). Without the class
+   a diagram is simply drawn. Nothing moves under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .flow.is-playing .flow__node rect,
+  .flow.is-playing .flow__edge {
+    stroke-dasharray: 1;
+    animation: flow-draw 0.5s var(--ease) calc(var(--i, 0) * 140ms) both;
+  }
+  .flow.is-playing .flow__edge { animation-delay: calc(var(--i, 0) * 140ms + 90ms); }
+  .flow.is-playing .flow__node text { animation: flow-fade 0.4s var(--ease) calc(var(--i, 0) * 140ms + 180ms) both; }
+  .flow.is-playing .flow__dot {
+    animation: flow-dot 2.6s linear calc(var(--steps, 1) * 140ms + 500ms) infinite both;
+  }
+  .flow.is-waiting .flow__node rect, .flow.is-waiting .flow__edge { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .flow.is-waiting .flow__node text { opacity: 0; }
+  .carousel.is-offscreen .flow__dot { animation-play-state: paused; }
+
+  .reveal { opacity: 0; transform: translateY(12px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
+  .reveal.is-in { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow__dot { display: none; }
+  .slide__frame, .slide__caption { transition: none; }
+}
+@keyframes flow-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes flow-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes flow-dot {
+  0% { offset-distance: 0%; opacity: 0; }
+  8%, 90% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+
 /* ---------- More projects ---------- */
 
 .more { margin-top: clamp(48px, 8vh, 80px); max-width: 760px; }
