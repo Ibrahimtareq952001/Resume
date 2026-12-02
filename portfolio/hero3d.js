@@ -286,16 +286,23 @@ function start(THREE) {
     a.addEventListener("focus", () => setHot(+a.dataset.k));
     a.addEventListener("blur", () => setHot(null));
   }
-  // SVG <a> has no .click(), so follow the link's href directly.
-  function go(k) {
-    const href = links[k].getAttribute("href");
-    if (href.startsWith("#")) location.hash = href;
-    else location.href = href;
-  }
   canvas.addEventListener("click", (e) => {
     const k = pick(e.clientX, e.clientY);
-    if (k !== null) go(k);
+    if (k !== null) dive(k);
   });
+  // Section links dive too; modified clicks (new tab, etc.) keep normal link behaviour.
+  for (const a of links) {
+    a.addEventListener("click", (e) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      dive(+a.dataset.k);
+    });
+    a.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      dive(+a.dataset.k);
+    });
+  }
 
   new ResizeObserver(() => {
     fit();
@@ -342,6 +349,108 @@ function start(THREE) {
     }
   }
   viewButtons.forEach((b) => b.addEventListener("click", () => show(b.dataset.view)));
+
+  // ---- Dive: fly down into a block until its top fills the hero, flood the screen with
+  //      its blue, then reveal the section (or open the page) out of that blue.
+  const overlay = document.querySelector(".dive-overlay");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  let diving = false;
+
+  function tween(ms, fn, curve = (p) => p) {
+    return new Promise((resolve) => {
+      const start = performance.now();
+      const step = (now) => {
+        const p = Math.min(1, (now - start) / ms);
+        fn(curve(p), p);
+        if (p < 1) requestAnimationFrame(step);
+        else resolve();
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  function resetView() {
+    if (anim) cancelAnimationFrame(anim.raf);
+    anim = null;
+    t = 1;
+    heightsAt(1);
+    placeView(1);
+    hero.dataset.mode = "3d";
+    setPressed("3d");
+    hero.classList.remove("is-flat", "is-diving");
+    render();
+    labelsOn(true);
+    diving = false;
+  }
+
+  async function dive(k) {
+    if (diving || !overlay) return;
+    diving = true;
+    if (anim) cancelAnimationFrame(anim.raf);
+    anim = null;
+    setHot(k);
+    labelsOn(false);
+    hero.classList.add("is-diving");
+
+    const { b, mesh, top } = byLink(k);
+    const color = `#${top.color.getHexString()}`;
+    const [W, H] = size();
+    const fromPos = camera.position.clone();
+    const fromTarget = targetAt(t);
+    const off = camera.view ? { x: camera.view.offsetX, y: camera.view.offsetY } : { x: 0, y: 0 };
+    const toTarget = new THREE.Vector3(b.x + b.w / 2, b.h * mesh.scale.y, b.y + b.d / 2);
+    const azim = lerp(0, 45 * DEG, ease(t));
+    const elev = 88 * DEG;
+    const down = new THREE.Vector3(Math.cos(elev) * Math.sin(azim), Math.sin(elev), Math.cos(elev) * Math.cos(azim));
+    const fromDir = fromPos.clone().sub(fromTarget);
+    const fromDist = fromDir.length();
+    fromDir.normalize();
+    const toDist = 1.6;
+    const look = new THREE.Vector3();
+    const dir = new THREE.Vector3();
+
+    overlay.style.setProperty("--dive-color", color);
+    let flooded = false;
+    await tween(
+      900,
+      (e, p) => {
+        camera.clearViewOffset();
+        // Distance shrinks geometrically, so the block grows at a steady visual rate.
+        look.lerpVectors(fromTarget, toTarget, e);
+        dir.lerpVectors(fromDir, down, e).normalize();
+        camera.position.copy(look).addScaledVector(dir, fromDist * Math.pow(toDist / fromDist, e));
+        camera.lookAt(look);
+        camera.setViewOffset(W, H, off.x * (1 - e), off.y * (1 - e), W, H);
+        camera.updateProjectionMatrix();
+        camera.updateMatrixWorld();
+        renderer.render(scene, camera);
+        if (!flooded && p > 0.82) {
+          flooded = true;
+          overlay.classList.add("is-on");
+        }
+      },
+      ease
+    );
+    await wait(280);
+
+    const href = links[k].getAttribute("href");
+    if (!href.startsWith("#")) {
+      try { sessionStorage.setItem("dive", color); } catch (e) {}
+      location.href = href;
+      return;
+    }
+    history.pushState(null, "", href);
+    document.querySelector(href)?.scrollIntoView({ behavior: "instant", block: "start" });
+    resetView();
+    overlay.classList.remove("is-on");
+  }
+
+  // Coming back through the browser's back/forward cache: no stuck blue, normal 3D view.
+  window.addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    overlay?.classList.remove("is-on");
+    resetView();
+  });
 
   // ---- Swap in. If we beat the 1.5 s deadline (the SVG blocks are still hidden),
   //      unfold from the flat plan. Otherwise the SVG entrance already played: crossfade

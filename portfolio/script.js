@@ -336,3 +336,10 @@ window.addEventListener("resize", () => {
     obs.observe(el);
   });
 })();
+
+/* ---------- Arriving from a dive: fade the block's blue away ---------- */
+
+if (document.documentElement.classList.contains("dive-in")) {
+  try { sessionStorage.removeItem("dive"); } catch (e) {}
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove("dive-in")));
+}

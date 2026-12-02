@@ -40,6 +40,16 @@
     })();
   </script>
 
+  <!-- Arriving from a dive on the home page: start covered in the block's blue. -->
+  <script>
+    try {
+      var dive = sessionStorage.getItem("dive");
+      if (dive) {
+        document.documentElement.classList.add("dive-in");
+        document.documentElement.style.setProperty("--dive-color", dive);
+      }
+    } catch (e) {}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -146,6 +156,8 @@
   </footer>
 
   <noscript><p class="noscript">This page needs JavaScript to show its content. You can <a href="resume.pdf">download the résumé (PDF)</a> instead.</p></noscript>
+
+  <div class="dive-overlay" aria-hidden="true"></div>
 
   <script src="data.js"></script>
   <script src="util.js"></script>

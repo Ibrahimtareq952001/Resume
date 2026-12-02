@@ -571,3 +571,14 @@ a.more__name .icon { width: 0.9em; height: 0.9em; }
 }
 .hero__view button[aria-pressed="true"] { background: rgba(226, 238, 253, 0.16); color: #ffffff; }
 .hero__view button:hover { color: #ffffff; }
+
+/* ---------- Dive transition ---------- */
+
+.dive-overlay {
+  position: fixed; inset: 0; z-index: 300; pointer-events: none;
+  background: var(--dive-color, #224aa6);
+  opacity: 0; transition: opacity 0.5s var(--ease);
+}
+.dive-overlay.is-on { opacity: 1; transition-duration: 0.3s; }
+.dive-in .dive-overlay { opacity: 1; transition: none; }
+.hero--scene.is-diving .hero__tile-title { opacity: 0; visibility: hidden; }
