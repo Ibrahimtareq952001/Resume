@@ -31,6 +31,54 @@ if ($("experienceList")) {
   ).join("");
 }
 
+/* ---------- Work carousel ---------- */
+
+const PHONE = matchMedia("(max-width: 719px)");
+const flowOrientation = () => (PHONE.matches ? "vertical" : "horizontal");
+
+function projectLinks(p) {
+  if (!p.links.length) return `<p class="slide__links"><span class="slide__private">Course project, source not public</span></p>`;
+  return `<p class="slide__links">${p.links
+    .map(
+      (l) =>
+        `<a class="text-link" href="${esc(l.url)}" target="_blank" rel="noopener">${icon("github")}${esc(l.label)}<span class="sr-only"> for ${esc(p.title)} on GitHub</span></a>`
+    )
+    .join("")}</p>`;
+}
+
+if ($("workCarousel")) {
+  const n = PROJECTS.length;
+  $("workCarousel").innerHTML = `
+  <div class="carousel" role="region" aria-roledescription="carousel" aria-label="Projects">
+    <div class="carousel__bar">
+      <span class="carousel__counter" data-carousel-counter aria-live="polite"></span>
+      <button class="icon-btn" type="button" data-carousel-prev aria-label="Previous project">${icon("prev")}</button>
+      <button class="icon-btn" type="button" data-carousel-next aria-label="Next project">${icon("next")}</button>
+    </div>
+    <div class="carousel__track" tabindex="0" aria-label="Projects, use the left and right arrow keys to move">
+      ${PROJECTS.map(
+        (p, i) => `
+      <article class="slide" aria-roledescription="slide" aria-label="${i + 1} of ${n}: ${esc(p.title)}">
+        <div class="slide__frame">
+          <header class="slide__head">
+            <h3 class="slide__title">${esc(p.title)}</h3>
+            <p class="slide__year">${esc(p.year)}</p>
+            <p class="slide__area">${esc(p.area)}</p>
+          </header>
+          <div class="slide__diagram">${renderFlow(p.flow, { orientation: flowOrientation(), label: `How ${p.title} works` })}</div>
+        </div>
+        <div class="slide__caption">
+          <p class="slide__desc">${esc(p.description)}</p>
+          ${stack(p.stack)}
+          ${projectLinks(p)}
+        </div>
+      </article>`
+      ).join("")}
+    </div>
+  </div>`;
+  initCarousel($("workCarousel").querySelector(".carousel"));
+}
+
 /* ---------- Smaller projects ---------- */
 
 if ($("moreList")) {
