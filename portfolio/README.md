@@ -5,20 +5,22 @@ résumé and links every project on my GitHub. The only external request is the
 Manrope web font; icons are inline SVG.
 
 The look is one colour: deep blue ink on pale ice in light mode, ice ink on navy
-in dark mode. Projects are shown in a carousel; each one's architecture is drawn
+in dark mode. The home page opens on a dark blue hero whose isometric blocks
+("the systems underneath") link to Work, Experience, About and Contact. Projects are shown in a carousel; each one's architecture is drawn
 as an animated diagram.
 
 ## Structure
 
 | File | Purpose |
 |------|---------|
-| `index.html` | Home: hero, Work carousel, Experience, Skills, Education, Contact |
+| `index.html` | Home: dark hero with the isometric blocks, Work carousel, Experience, Skills, Education, Contact |
 | `about.html` | About: statement, story, timeline, off the clock, languages, contact |
 | `styles.css` | All styling for both pages, light/dark themes, responsive rules, motion |
-| `data.js` | **Single source of truth**: experience, projects, skills, certifications, `ABOUT` |
+| `data.js` | **Single source of truth**: `HERO`, experience, projects, skills, certifications, `ABOUT` |
 | `util.js` | `esc` and `inlineLinks` string helpers |
 | `diagram.js` | Turns a `flow` array into an SVG diagram (plus a screen-reader list) |
 | `carousel.js` | Carousel behaviour: buttons, arrow keys, swipe, counter |
+| `hero.js` | The hero's isometric "server stack" SVG; four blocks link to the page's sections |
 | `script.js` | Renders `data.js` into whichever page is open; theme, menu, active nav, animations |
 | `resume.pdf` | Downloadable résumé (copy of the compiled `../resume.pdf`) |
 | `og.png` | 1200×630 link-preview card (LinkedIn, WhatsApp, Slack) |

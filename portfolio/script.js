@@ -19,6 +19,13 @@ if ($("heroScene")) {
   $("heroFacts").innerHTML = HERO.facts.map((f) => `<li>${esc(f)}</li>`).join("");
   $("heroNow").innerHTML = `<span class="hero__now-mark" aria-hidden="true"></span>currently: ${esc(HERO.now)}`;
   $("heroScene").innerHTML = renderHeroScene(HERO.sections);
+  // On phones the labels are hidden, so frame just the blocks.
+  const sceneSvg = $("heroScene").querySelector("svg");
+  const wideView = sceneSvg.getAttribute("viewBox");
+  const narrow = matchMedia("(max-width: 959px)");
+  const frameScene = () => sceneSvg.setAttribute("viewBox", narrow.matches ? "290 88 620 540" : wideView);
+  narrow.addEventListener("change", frameScene);
+  frameScene();
   $("heroList").innerHTML = HERO.sections
     .map(
       (s) =>

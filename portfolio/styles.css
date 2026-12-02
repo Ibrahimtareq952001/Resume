@@ -430,7 +430,7 @@ a.more__name .icon { width: 0.9em; height: 0.9em; }
 .blk__right { fill: #102f78; }
 .blk__left { fill: #0a225c; }
 .blk__rack { fill: none; stroke: rgba(212, 230, 251, 0.16); stroke-width: 1; }
-.blk:not(.blk--linked) { opacity: 0.72; }
+.blk:not(.blk--linked) polygon { fill-opacity: 0.72; stroke-opacity: 0.6; }
 .blk--linked polygon { stroke: rgba(226, 238, 253, 0.75); }
 
 .blk-link { cursor: pointer; outline: none; }
@@ -475,7 +475,41 @@ a.more__name .icon { width: 0.9em; height: 0.9em; }
 .nav.is-over-hero .btn { color: #f1f6fe; border-color: #f1f6fe; }
 .nav.is-over-hero .btn:hover { background: #f1f6fe; color: #0a1f55; }
 .nav.is-over-hero :focus-visible { outline-color: #ffffff; }
+/* Once you scroll inside the hero, frost the nav so it never sits on top of hero text. */
+.nav.is-over-hero.is-scrolled { background: rgba(10, 31, 85, 0.78); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 @media (max-width: 760px) {
   .nav.is-over-hero .nav__links.is-open a { color: var(--ink-muted); box-shadow: none; }
   .nav.is-over-hero .nav__links.is-open a:hover { color: var(--ink); }
+}
+
+/* Entrance: the racks rise into place back to front, then the callouts draw. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-scene .blk { animation: blk-rise 0.7s var(--ease) calc(var(--i, 0) * 90ms + 150ms) both; }
+  .hero-scene .callout__line { stroke-dasharray: 1; animation: flow-draw 0.6s var(--ease) 1.05s both; }
+  .hero-scene .callout, .hero-scene .blk-link__dot { animation: flow-fade 0.5s var(--ease) 1.25s both; }
+}
+@keyframes blk-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+/* Phones: blocks only (the SVG zooms in on them), then a plain list of the sections. */
+@media (max-width: 719px) {
+  .hero--scene { min-height: auto; }
+  .hero__top { flex-direction: column; }
+  .hero__intro { flex: none; }
+  .hero--scene .hero__facts { text-align: left; }
+  .hero__bottom { flex-direction: column; align-items: flex-start; }
+  .btn--light { margin-left: 6px; }
+}
+
+/* Below 960px the callout labels would get too small: show the blocks alone,
+   then the four sections as a plain list. */
+@media (max-width: 959px) {
+  .hero-scene { max-height: 42vh; }
+  .hero-scene .callout, .hero-scene .callout__line, .hero-scene .blk-link__dot { display: none; }
+  .hero__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); column-gap: 32px; }
+  .hero__list a {
+    display: grid; gap: 2px; padding: 14px 0; text-decoration: none;
+    border-bottom: 1px solid rgba(226, 238, 253, 0.25);
+  }
+  .hero__list-title { font-weight: 700; font-size: 18px; }
+  .hero__list-text { color: var(--hero-muted); font-size: 16px; }
 }
