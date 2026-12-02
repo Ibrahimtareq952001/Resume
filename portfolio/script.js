@@ -122,6 +122,23 @@ if ($("certList")) {
   ).join("");
 }
 
+/* ---------- About page ---------- */
+
+if ($("aboutStatement")) {
+  $("aboutStatement").textContent = ABOUT.statement;
+  $("aboutStory").innerHTML = ABOUT.story.map((p) => `<p>${inlineLinks(p)}</p>`).join("");
+  $("aboutTimeline").innerHTML = ABOUT.timeline
+    .map((t) => `<li><time>${esc(t.when)}</time><p>${esc(t.what)}</p></li>`)
+    .join("");
+  $("aboutInterests").innerHTML = ABOUT.interests
+    .map((i) => `<div class="skills__row"><dt>${esc(i.name)}</dt><dd>${inlineLinks(i.text)}</dd></div>`)
+    .join("");
+  $("aboutLanguages").innerHTML = ABOUT.languages
+    .map((l) => `<div class="skills__row"><dt>${esc(l.name)}</dt><dd>${esc(l.level)}</dd></div>`)
+    .join("");
+  $("aboutClosing").textContent = ABOUT.closing;
+}
+
 if ($("year")) $("year").textContent = new Date().getFullYear();
 
 /* ---------- Theme ---------- */
