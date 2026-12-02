@@ -27,6 +27,18 @@
 \setbool{acvSectionColorHighlight}{true}
 
 %-------------------------------------------------------------------------------
+%	VARIANT SETTINGS
+%-------------------------------------------------------------------------------
+% Defaults for the general CV. A tailored version (e.g. cv-odoo.tex) defines
+% any of these before \input{resume.tex}, and \providecommand keeps its values.
+\providecommand*{\cvrelocation}{Open to relocation}
+\providecommand*{\cvkeywords}{Software Engineer, Backend, Full Stack, TypeScript, Node.js, React, Java, Kafka, Docker, Kubernetes}
+\providecommand*{\cvexperiencefile}{cv/experience.tex}
+\providecommand*{\cvskillsfile}{cv/skills.tex}
+% Extra setup a version can run after \begin{document} (empty by default)
+\providecommand*{\cvextrasetup}{}
+
+%-------------------------------------------------------------------------------
 %	ATS-FRIENDLY TEXT EXTRACTION
 %-------------------------------------------------------------------------------
 % Embed the source text alongside each glyph run, so PDF-to-text tools
@@ -38,7 +50,7 @@
   pdftitle={Ibrahim Tareq - Resume},
   pdfauthor={Ibrahim Tareq},
   pdfsubject={Junior Software Engineer},
-  pdfkeywords={Software Engineer, Backend, Full Stack, TypeScript, Node.js, React, Java, Kafka, Docker, Kubernetes}
+  pdfkeywords={\cvkeywords}
 }
 
 %-------------------------------------------------------------------------------
@@ -55,7 +67,7 @@
     {\fontsize{25pt}{1em}\headerfont\color{text} Ibrahim Tareq}\\[2.5mm]
     {\fontsize{11pt}{1em}\bodyfont\color{russell} Junior Software Engineer}\\[1.8mm]
     {\fontsize{9pt}{1em}\bodyfont\color{darktext}
-      Alexandria, Egypt\quad\textbullet\quad\textbf{Open to relocation}\quad\textbullet\quad\textbf{Available immediately}}\\[1.8mm]
+      Alexandria, Egypt\quad\textbullet\quad\textbf{\cvrelocation}\quad\textbullet\quad\textbf{Available immediately}}\\[1.8mm]
     {\fontsize{8pt}{1em}\headerfont\color{text}
       \contact{Phone}{tel:+201281619718}{+20 128 161 9718}\contactsep
       \contact{Email}{mailto:ibrahimtareq952@gmail.com}{ibrahimtareq952@gmail.com}\contactsep
@@ -96,6 +108,8 @@
 \renewcommand{\acvSectionTopSkip}{4mm}
 \renewcommand{\acvSectionContentTopSkip}{1.5mm}
 
+\cvextrasetup
+
 \resumeheader
 
 % Single-page resume: no page number in the footer
@@ -107,10 +121,10 @@
 %-------------------------------------------------------------------------------
 %\input{cv/summary.tex}
 \input{cv/education.tex}
-\input{cv/experience.tex}
+\input{\cvexperiencefile}
 \input{cv/projects.tex}
 \input{cv/certifications.tex}
-\input{cv/skills.tex}
+\input{\cvskillsfile}
 % \input{cv/languages.tex}   % folded into Skills as the "Spoken" row
 % \input{cv/achievements.tex}
 % \input{cv/publications.tex}
