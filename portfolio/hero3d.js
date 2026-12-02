@@ -291,8 +291,16 @@ function start(THREE) {
     hero.classList.remove("is-pointing");
   });
   for (const a of links) {
-    a.addEventListener("focus", () => !torn && setHot(+a.dataset.k));
-    a.addEventListener("blur", () => !torn && setHot(null));
+    a.addEventListener("focus", () => {
+      if (torn) return;
+      setHot(+a.dataset.k);
+      tiles.querySelector(`[data-k="${a.dataset.k}"]`)?.classList.add("is-focus");
+    });
+    a.addEventListener("blur", () => {
+      if (torn) return;
+      setHot(null);
+      tiles.querySelector(`[data-k="${a.dataset.k}"]`)?.classList.remove("is-focus");
+    });
   }
   canvas.addEventListener("click", (e) => {
     const k = pick(e.clientX, e.clientY);
@@ -318,6 +326,12 @@ function start(THREE) {
     requestRender();
   });
   resizer.observe(hero);
+  resizer.observe(hero.querySelector(".hero__top"));
+  document.fonts?.ready.then(() => {
+    if (torn) return;
+    fit();
+    requestRender();
+  });
 
   // ---- Movements.
   let anim = null;
@@ -380,6 +394,7 @@ function start(THREE) {
   }
 
   function resetView() {
+    if (torn) return;
     if (anim) cancelAnimationFrame(anim.raf);
     anim = null;
     t = 1;
@@ -394,7 +409,7 @@ function start(THREE) {
   }
 
   async function dive(k) {
-    if (diving || !overlay) return;
+    if (torn || diving || !overlay) return;
     diving = true;
     if (anim) cancelAnimationFrame(anim.raf);
     anim = null;
@@ -450,14 +465,21 @@ function start(THREE) {
       return;
     }
     history.pushState(null, "", href);
-    document.querySelector(href)?.scrollIntoView({ behavior: "instant", block: "start" });
+    const section = document.querySelector(href);
+    section?.scrollIntoView({ behavior: "instant", block: "start" });
+    // Move keyboard focus to where the visitor landed, as a normal in-page link would.
+    const landing = section?.querySelector(".section__title") || section;
+    if (landing) {
+      if (!landing.hasAttribute("tabindex")) landing.setAttribute("tabindex", "-1");
+      landing.focus({ preventScroll: true });
+    }
     resetView();
     overlay.classList.remove("is-on");
   }
 
   // Coming back through the browser's back/forward cache: no stuck blue, normal 3D view.
   window.addEventListener("pageshow", (e) => {
-    if (!e.persisted) return;
+    if (!e.persisted || torn) return;
     overlay?.classList.remove("is-on");
     resetView();
   });

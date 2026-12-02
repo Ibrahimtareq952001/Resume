@@ -14,8 +14,15 @@ const recordModes = () => {
 
 const labelsOpacity = (page) => page.locator(".hero-scene .blk-links").evaluate((el) => getComputedStyle(el).opacity);
 
+// Serve three.js straight from disk so the fast (unfold) path is taken however busy the machine is.
+const fastThree = (page) =>
+  page.route("**/vendor/three.module.min.js", (r) =>
+    r.fulfill({ path: require("path").join(__dirname, "../../../portfolio/vendor/three.module.min.js"), contentType: "text/javascript" })
+  );
+
 test("unfolds from the flat plan into 3D, then shows the labels", async ({ page }) => {
   await page.addInitScript(recordModes);
+  await fastThree(page);
   await page.goto("/");
   await expect(page.locator("#top")).toHaveAttribute("data-mode", "3d", { timeout: 6000 });
   await expect.poll(() => labelsOpacity(page), { timeout: 5000 }).toBe("1");
@@ -53,14 +60,14 @@ test("toggle to 2D and back", async ({ page }) => {
 test("late three.js crossfades without unfolding", async ({ page }) => {
   await page.addInitScript(recordModes);
   await page.route("**/vendor/three.module.min.js", async (route) => {
-    await new Promise((r) => setTimeout(r, 2500));
+    await new Promise((r) => setTimeout(r, 5000));
     await route.continue();
   });
-  await page.goto("/");
-  await page.waitForTimeout(1800);
+  await page.goto("/", { waitUntil: "commit" });
+  await page.waitForTimeout(2200); // past the 1.5 s deadline, well before three.js arrives
   await expect(page.locator("html")).not.toHaveClass(/hero-3d-pending/);
   await expect(page.locator(".hero-scene .blk").first()).toBeVisible();
-  await expect(page.locator("#top")).toHaveAttribute("data-mode", "3d", { timeout: 8000 });
+  await expect(page.locator("#top")).toHaveAttribute("data-mode", "3d", { timeout: 10000 });
   expect(await page.evaluate(() => window.__modes)).toEqual(["3d"]);
   await expect.poll(() => labelsOpacity(page)).toBe("1");
 });
