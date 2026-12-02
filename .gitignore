@@ -41,3 +41,8 @@
 
 # Generated portfolio export (regenerate from portfolio/ site)
 Ibrahim-Tareq-Portfolio.pdf
+
+# Portfolio test tooling
+tests/portfolio/node_modules/
+tests/portfolio/test-results/
+tests/portfolio/playwright-report/

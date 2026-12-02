@@ -3,9 +3,7 @@
 //  (theme, mobile menu, active section in the nav).
 // =============================================================
 
-const esc = (s) =>
-  String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
+// `esc` comes from util.js.
 const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 
 /* ---------- Building blocks ---------- */

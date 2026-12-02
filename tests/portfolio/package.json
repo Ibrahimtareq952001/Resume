@@ -1,0 +1,12 @@
+{
+  "name": "portfolio-tests",
+  "private": true,
+  "description": "Tests for the portfolio site in ../../portfolio (not deployed).",
+  "scripts": {
+    "unit": "node --test \"unit/*.test.js\"",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

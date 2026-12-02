@@ -1,11 +1,14 @@
 // =============================================================
-//  Portfolio content: the single source of truth.
+//  Portfolio content: the single source of truth for both pages.
 //  Edit here to update the site; no HTML changes needed.
 //  Keep it in step with the LaTeX résumé (cv/*.tex).
 //
-//  `flow` (optional) draws a small left-to-right diagram of how the
-//  system works. Each step is a string, or { name, note } for a step
-//  with a short caption underneath.
+//  `flow` (optional on experience, required on projects) draws a
+//  left-to-right diagram of how the system works. Each step is a
+//  string, or { name, note } for a step with a short caption.
+//
+//  ABOUT feeds about.html. In `story` paragraphs and `interests`
+//  text, write links as [label](url); everything else is plain text.
 // =============================================================
 
 const EXPERIENCE = [
@@ -48,11 +51,11 @@ const EXPERIENCE = [
 
 const PROJECTS = [
   {
-    title: "Contabo Cloud Portal",
-    area: "Graduation project, multi-tenant SaaS",
+    title: "Cloud Deploy",
+    area: "Graduation project, team lead & system architect",
     year: "2025 – 2026",
     description:
-      "A cloud reseller platform: resellers manage Contabo VPS servers for their clients and deploy apps through a built-in, Heroku-style Git deployment pipeline. Three-tier RBAC (admin, resellers, clients) with isolated billing and resource quotas.",
+      "A self-hosted, Heroku-style deployment platform that deploys client apps on every Git push. I led the team as system architect: a three-plane architecture, a 33-table multi-tenant PostgreSQL schema with three-tier RBAC (admin, reseller, client), isolated billing and quotas, all running as a 12-service Docker Compose stack.",
     flow: ["git push", "Build", "Docker image", { name: "Client VPS", note: "Contabo" }],
     stack: ["TypeScript", "React", "Node.js", "PostgreSQL", "Docker", "REST APIs"],
     links: [{ label: "Source", url: "https://github.com/Ibrahimtareq952001/CloudDeploy" }],
@@ -118,6 +121,13 @@ const PROJECTS = [
     year: "2025",
     description:
       "NLP models built from scratch in PyTorch: an emotion classifier (94% macro-F1), named-entity recognition, and Transformer machine translation. Also fine-tuned Qwen 1.5B with Q-LoRA and aligned it with DPO.",
+    flow: [
+      "Raw text",
+      "Tokenizer",
+      { name: "PyTorch models", note: "classifier, NER, NMT" },
+      { name: "Q-LoRA", note: "Qwen 1.5B" },
+      "DPO",
+    ],
     stack: ["Python", "PyTorch", "Hugging Face", "PEFT"],
     links: [{ label: "Source", url: "https://github.com/Ibrahimtareq952001/Natural-Language-Processing-Labs" }],
   },
@@ -152,3 +162,44 @@ const CERTIFICATIONS = [
   { name: "Microsoft Full Stack Developer, Professional Certificate", issuer: "Microsoft and Coursera", date: "Dec 2024" },
   { name: "Linux Administration I & II", issuer: "Information Technology Institute (ITI)", date: "Jul 2025" },
 ];
+
+// The About page (about.html).
+const ABOUT = {
+  statement: "I love the moment an architecture stops being a diagram and starts running.",
+  story: [
+    "It started with Linux. In 2017 I started using it, and it taught me to look underneath: how processes, networks and file systems actually behave. I still write about it, and these days I'm on macOS for the same Unix reasons.",
+    "That curiosity took me into security first. In the summer of 2024 I interned at Arabian Academy Security, doing risk assessments, SIEM log analysis and penetration testing, and I wrote up a ransomware investigation lab on [Medium](https://medium.com/@ibrahimtarek_20588/bluesky-ransomware-blue-team-lab-c2829ac2e804). I learned how systems fail and how they get attacked, and I realised I'd rather be the one building them.",
+    "At Alexandria University (Computer & Systems Engineering, 2021–2026) I went after the foundations: a stream-processing pipeline on Kafka and Kubernetes, a seismic solver parallelised with MPI, a compiler front end built up from regular expressions, and a Spark data warehouse that ran queries 19.5× faster than MySQL. For my graduation project I led the team as system architect on [Cloud Deploy](index.html#work), a self-hosted, Heroku-style deployment platform.",
+    "In October 2026 I co-founded [Daleelak](index.html#experience) with a business partner and two accountants. I'm its only engineer, building a cloud ERP and e-invoicing system for small businesses in Saudi Arabia. It's software where correctness isn't optional: every invoice is signed, chained to the one before it, and reported to the tax authority.",
+    "Now I'm looking for a software engineering role where I can own real systems end to end. I'm based in Alexandria and ready to relocate.",
+  ],
+  timeline: [
+    { when: "2017", what: "Started using Linux" },
+    { when: "Sep 2021", what: "Started Computer & Systems Engineering, Alexandria University" },
+    { when: "Jun – Sep 2024", what: "Cyber security intern, Arabian Academy Security" },
+    { when: "Aug 2024", what: "Wrote BlueSky Ransomware Blue Team Lab on Medium" },
+    { when: "Dec 2024", what: "Microsoft Full Stack Developer certificate" },
+    { when: "Jul 2025", what: "IT intern at Ezz Al Dekheila Steel (EZDK); Linux Administration I & II at ITI" },
+    { when: "2025 – 2026", what: "Graduation project: Cloud Deploy, team lead & system architect" },
+    { when: "Jun 2026", what: "Graduated" },
+    { when: "Oct 2026", what: "Co-founded Daleelak, founding software engineer" },
+    { when: "Now", what: "Open to software engineering roles, ready to relocate" },
+  ],
+  interests: [
+    { name: "Linux", text: "An enthusiast since 2017. I still reach for a terminal first." },
+    {
+      name: "Writing",
+      text: "Linux and security write-ups on [Medium](https://medium.com/@ibrahimtarek_20588) and [GitHub](https://github.com/Ibrahimtareq952001).",
+    },
+    { name: "Practice", text: "Problem solving on LeetCode, HackerRank and Codewars to keep my algorithms sharp." },
+  ],
+  languages: [
+    { name: "Arabic", level: "Native" },
+    { name: "English", level: "Professional (B2)" },
+  ],
+  closing: "If you're building something that has to be right, I'd like to hear about it.",
+};
+
+if (typeof module === "object" && module.exports) {
+  module.exports = { EXPERIENCE, PROJECTS, MORE_PROJECTS, SKILLS, CERTIFICATIONS, ABOUT };
+}
