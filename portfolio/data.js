@@ -163,6 +163,23 @@ const CERTIFICATIONS = [
   { name: "Linux Administration I & II", issuer: "Information Technology Institute (ITI)", date: "Jul 2025" },
 ];
 
+// The home page's first screen: headline, facts, and the four blocks of the hero scene.
+const HERO = {
+  headline: "Software engineer who builds the systems underneath.",
+  facts: [
+    "Co-founder & founding engineer @ Daleelak",
+    "Computer & Systems Engineering, Alexandria University '26",
+    "Alexandria, Egypt, open to relocation",
+  ],
+  now: "building ZATCA e-invoicing at Daleelak",
+  sections: [
+    { title: "Work", text: "Six systems, from the database up.", href: "#work" },
+    { title: "Experience", text: "The only engineer at a company I co-founded.", href: "#experience" },
+    { title: "About", text: "From Linux in 2017 to a company of my own.", href: "about.html" },
+    { title: "Contact", text: "Résumé, email and LinkedIn.", href: "#contact" },
+  ],
+};
+
 // The About page (about.html).
 const ABOUT = {
   statement: "I love the moment an architecture stops being a diagram and starts running.",
@@ -201,5 +218,5 @@ const ABOUT = {
 };
 
 if (typeof module === "object" && module.exports) {
-  module.exports = { EXPERIENCE, PROJECTS, MORE_PROJECTS, SKILLS, CERTIFICATIONS, ABOUT };
+  module.exports = { EXPERIENCE, PROJECTS, MORE_PROJECTS, SKILLS, CERTIFICATIONS, HERO, ABOUT };
 }

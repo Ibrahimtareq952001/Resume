@@ -40,3 +40,10 @@ test("content rules: nothing the résumé deliberately leaves out", () => {
     assert.ok(!text.includes(word), `site content must not mention "${word}"`);
   }
 });
+
+test("HERO has 4 sections linking to Work, Experience, About, Contact", () => {
+  const { HERO } = data;
+  assert.deepEqual(HERO.sections.map((s) => s.href), ["#work", "#experience", "about.html", "#contact"]);
+  assert.equal(HERO.facts.length, 3);
+  assert.match(HERO.now, /Daleelak/);
+});
