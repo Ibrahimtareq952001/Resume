@@ -406,7 +406,7 @@ a.more__name .icon { width: 0.9em; height: 0.9em; }
 /* Fade from the night-blue hero into the light page. */
 .hero--scene::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 120px;
-  background: linear-gradient(180deg, var(--hero-bottom), var(--bg));
+  background: linear-gradient(in oklab 180deg, var(--hero-bottom), var(--bg));
   pointer-events: none;
 }
 .hero__inner { position: relative; z-index: 1; display: grid; gap: clamp(12px, 2vh, 24px); }
@@ -422,7 +422,8 @@ a.more__name .icon { width: 0.9em; height: 0.9em; }
 .hero--scene .hero__facts li:not(:first-child) { color: var(--hero-muted); }
 
 .hero__scene { display: grid; place-items: center; }
-.hero-scene { width: 100%; max-width: 1200px; height: auto; max-height: min(58vh, 600px); overflow: visible; }
+/* Leave room for the headline above and the "currently" row below on any laptop screen. */
+.hero-scene { width: 100%; max-width: 1200px; height: auto; max-height: clamp(240px, calc(100svh - 360px), 600px); overflow: visible; }
 
 /* Blocks: three blues, thin ice edges, rack stripes. */
 .blk polygon { stroke: rgba(212, 230, 251, 0.42); stroke-width: 1; stroke-linejoin: round; transition: fill 0.3s var(--ease), stroke 0.3s var(--ease); }
@@ -434,7 +435,9 @@ a.more__name .icon { width: 0.9em; height: 0.9em; }
 .blk--linked polygon { stroke: rgba(226, 238, 253, 0.75); }
 
 .blk-link { cursor: pointer; outline: none; }
-.blk-link__hit { fill: rgba(0, 0, 0, 0); stroke: none; }
+/* The silhouette only draws the keyboard focus ring; clicks go to the drawn block (.blk-mouse). */
+.blk-link__hit { fill: none; stroke: none; pointer-events: none; }
+.blk-mouse { cursor: pointer; }
 .blk-link__dot { fill: #ffffff; }
 .callout__line { fill: none; stroke: rgba(226, 238, 253, 0.55); stroke-width: 1.2; transition: stroke 0.3s var(--ease); }
 .callout { font-family: var(--font); }
@@ -442,12 +445,18 @@ a.more__name .icon { width: 0.9em; height: 0.9em; }
 .callout__text { fill: var(--hero-muted); font-size: 19px; font-weight: 500; }
 
 /* Hover or keyboard focus on a section link lights up its block and line. */
-.blk-link:is(:hover, :focus-visible) .callout__line { stroke: #ffffff; stroke-width: 1.6; }
+.blk-link:is(:hover, :focus-visible) .callout__line,
+.hero-scene:has(.blk-mouse[data-k="0"]:hover) .blk-link[data-k="0"] .callout__line,
+.hero-scene:has(.blk-mouse[data-k="1"]:hover) .blk-link[data-k="1"] .callout__line,
+.hero-scene:has(.blk-mouse[data-k="2"]:hover) .blk-link[data-k="2"] .callout__line,
+.hero-scene:has(.blk-mouse[data-k="3"]:hover) .blk-link[data-k="3"] .callout__line { stroke: #ffffff; stroke-width: 1.6; }
 .blk-link:focus-visible .blk-link__hit { stroke: #ffffff; stroke-width: 2; stroke-dasharray: 4 4; }
+.blk-mouse:hover .blk__top,
 .hero-scene:has(.blk-link[data-k="0"]:is(:hover, :focus-visible)) .blk[data-k="0"] .blk__top,
 .hero-scene:has(.blk-link[data-k="1"]:is(:hover, :focus-visible)) .blk[data-k="1"] .blk__top,
 .hero-scene:has(.blk-link[data-k="2"]:is(:hover, :focus-visible)) .blk[data-k="2"] .blk__top,
 .hero-scene:has(.blk-link[data-k="3"]:is(:hover, :focus-visible)) .blk[data-k="3"] .blk__top { fill: #3f6fd6; }
+.blk-mouse:hover polygon,
 .hero-scene:has(.blk-link[data-k="0"]:is(:hover, :focus-visible)) .blk[data-k="0"] polygon,
 .hero-scene:has(.blk-link[data-k="1"]:is(:hover, :focus-visible)) .blk[data-k="1"] polygon,
 .hero-scene:has(.blk-link[data-k="2"]:is(:hover, :focus-visible)) .blk[data-k="2"] polygon,
@@ -480,6 +489,7 @@ a.more__name .icon { width: 0.9em; height: 0.9em; }
 @media (max-width: 760px) {
   .nav.is-over-hero .nav__links.is-open a { color: var(--ink-muted); box-shadow: none; }
   .nav.is-over-hero .nav__links.is-open a:hover { color: var(--ink); }
+  .nav.is-over-hero .nav__links.is-open :focus-visible { outline-color: var(--ink); }
 }
 
 /* Entrance: the racks rise into place back to front, then the callouts draw. */
@@ -500,9 +510,9 @@ a.more__name .icon { width: 0.9em; height: 0.9em; }
   .btn--light { margin-left: 6px; }
 }
 
-/* Below 960px the callout labels would get too small: show the blocks alone,
-   then the four sections as a plain list. */
-@media (max-width: 959px) {
+/* Below 960px wide or 720px tall the callout labels would get too small:
+   show the blocks alone, then the four sections as a plain list. */
+@media (max-width: 959px), (max-height: 719px) {
   .hero-scene { max-height: 42vh; }
   .hero-scene .callout, .hero-scene .callout__line, .hero-scene .blk-link__dot { display: none; }
   .hero__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); column-gap: 32px; }
@@ -513,3 +523,6 @@ a.more__name .icon { width: 0.9em; height: 0.9em; }
   .hero__list-title { font-weight: 700; font-size: 18px; }
   .hero__list-text { color: var(--hero-muted); font-size: 16px; }
 }
+
+/* The hero's fade is the divider; no extra rule under it. */
+.hero--scene + .section { border-top: 0; }

@@ -22,7 +22,7 @@ if ($("heroScene")) {
   // On phones the labels are hidden, so frame just the blocks.
   const sceneSvg = $("heroScene").querySelector("svg");
   const wideView = sceneSvg.getAttribute("viewBox");
-  const narrow = matchMedia("(max-width: 959px)");
+  const narrow = matchMedia("(max-width: 959px), (max-height: 719px)");
   const frameScene = () => sceneSvg.setAttribute("viewBox", narrow.matches ? "290 88 620 540" : wideView);
   narrow.addEventListener("change", frameScene);
   frameScene();

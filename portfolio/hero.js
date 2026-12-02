@@ -98,14 +98,17 @@ function renderHeroScene(sections) {
   const blocks = SCENE_BLOCKS.map((b, i) => {
     const f = blockFaces(b);
     const k = b.link === undefined ? "" : ` data-k="${b.link}"`;
-    return (
+    const g =
       `<g class="blk${b.link === undefined ? "" : " blk--linked"}"${k} data-depth="${+(b.x + b.y).toFixed(2)}" style="--i:${i}">` +
       `<polygon class="blk__left" points="${pts(f.left)}"/>` +
       `<polygon class="blk__right" points="${pts(f.right)}"/>` +
       (b.stripes ? stripes(b) : "") +
       `<polygon class="blk__top" points="${pts(f.top)}"/>` +
-      `</g>`
-    );
+      `</g>`;
+    if (b.link === undefined) return g;
+    // Mouse target in paint order, so the block drawn in front is the one you click.
+    // Keyboard and screen readers use the section links below instead.
+    return `<a class="blk-mouse" href="${_escHero(sections[b.link].href)}" tabindex="-1"${k}>${g}</a>`;
   });
   const links = [0, 1, 2, 3]
     .map((k) => SCENE_BLOCKS.find((b) => b.link === k))
