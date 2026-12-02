@@ -6,8 +6,8 @@
   <title>Ibrahim Tareq, Software Engineer</title>
   <meta name="description" content="Ibrahim Tareq is a software engineer from Alexandria, Egypt, building backend systems, data pipelines and multi-tenant SaaS. Computer Engineering, Alexandria University 2026. Open to relocation." />
   <meta name="author" content="Ibrahim Tareq" />
-  <meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0e161f" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#eff6fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#051530" media="(prefers-color-scheme: dark)" />
 
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
@@ -59,7 +59,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -82,11 +82,10 @@
   <header class="nav" id="nav">
     <div class="nav__inner">
       <a href="#top" class="nav__name">Ibrahim Tareq</a>
-      <nav class="nav__links" id="navLinks" aria-label="Sections">
+      <nav class="nav__links" id="navLinks" aria-label="Main">
+        <a href="#work">Work</a>
         <a href="#experience">Experience</a>
-        <a href="#projects">Projects</a>
-        <a href="#skills">Skills</a>
-        <a href="#education">Education</a>
+        <a href="about.html">About</a>
         <a href="#contact">Contact</a>
       </nav>
       <div class="nav__actions">
@@ -94,7 +93,7 @@
           <svg class="icon"><use href="#i-moon"></use></svg>
         </button>
         <a class="btn btn--small" href="resume.pdf" download="Ibrahim-Tareq-Resume.pdf">
-          <svg class="icon"><use href="#i-download"></use></svg>Résumé
+          <svg class="icon"><use href="#i-download"></use></svg><span>Résumé</span>
         </a>
         <button class="icon-btn nav__menu" id="navMenu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
           <svg class="icon"><use href="#i-menu"></use></svg>
@@ -105,79 +104,66 @@
 
   <main id="main">
     <section class="hero" id="top">
-      <div class="wrap hero__grid">
-        <div class="hero__intro">
-          <h1 class="hero__name">Ibrahim Tareq</h1>
-          <p class="hero__role">Software engineer. I build backend systems, data pipelines and multi-tenant SaaS, and I care most about the parts that have to be correct: tenant isolation, audit trails and data that flows without loss.</p>
-          <p class="hero__status">
-            Computer Engineering, Alexandria University, 2026.<br />
-            Based in Alexandria, Egypt. <strong>Open to relocation and available immediately.</strong>
-          </p>
-          <div class="hero__actions">
-            <a class="btn btn--primary" href="resume.pdf" download="Ibrahim-Tareq-Resume.pdf">
-              <svg class="icon"><use href="#i-download"></use></svg>Download résumé
-            </a>
-            <a class="btn" href="mailto:ibrahimtareq952@gmail.com">
-              <svg class="icon"><use href="#i-mail"></use></svg>Email me
-            </a>
-          </div>
-          <ul class="hero__links" aria-label="Profiles">
-            <li><a href="https://github.com/Ibrahimtareq952001" target="_blank" rel="noopener"><svg class="icon"><use href="#i-github"></use></svg>GitHub</a></li>
-            <li><a href="https://www.linkedin.com/in/ibrahimtareq9" target="_blank" rel="noopener"><svg class="icon"><use href="#i-linkedin"></use></svg>LinkedIn</a></li>
-            <li><a href="https://medium.com/@ibrahimtarek_20588" target="_blank" rel="noopener"><svg class="icon"><use href="#i-medium"></use></svg>Medium</a></li>
-          </ul>
-        </div>
+      <div class="wrap">
+        <h1 class="hero__name">Ibrahim Tareq</h1>
+        <p class="hero__headline">Software engineer who builds the systems underneath.</p>
+        <ul class="hero__facts">
+          <li>Co-founder &amp; founding engineer @ Daleelak</li>
+          <li>Computer &amp; Systems Engineering, Alexandria University '26</li>
+          <li>Alexandria, Egypt, open to relocation</li>
+        </ul>
+        <ul class="hero__links" aria-label="Profiles">
+          <li><a class="text-link" href="https://github.com/Ibrahimtareq952001" target="_blank" rel="noopener"><svg class="icon"><use href="#i-github"></use></svg>GitHub</a></li>
+          <li><a class="text-link" href="https://www.linkedin.com/in/ibrahimtareq9" target="_blank" rel="noopener"><svg class="icon"><use href="#i-linkedin"></use></svg>LinkedIn</a></li>
+          <li><a class="text-link" href="https://medium.com/@ibrahimtarek_20588" target="_blank" rel="noopener"><svg class="icon"><use href="#i-medium"></use></svg>Medium</a></li>
+          <li><a class="text-link" href="mailto:ibrahimtareq952@gmail.com"><svg class="icon"><use href="#i-mail"></use></svg>Email</a></li>
+        </ul>
+      </div>
+    </section>
 
-        <aside class="now" aria-labelledby="now-title">
-          <h2 class="now__title" id="now-title">What I'm working on</h2>
-          <p class="now__text">
-            I co-founded <strong>Daleelak</strong>, a cloud ERP for small businesses in Saudi Arabia, and I'm its founding engineer. Right now I'm implementing ZATCA e-invoicing: every invoice is signed and chained to the one before it, so the record can't be quietly rewritten.
-          </p>
-          <div class="chain" aria-hidden="true">
-            <div class="chain__block"><span class="chain__name">Invoice 41</span><span class="chain__hash">prev 5b0d…</span><span class="chain__hash chain__hash--own">hash 9f3c…</span></div>
-            <div class="chain__link"></div>
-            <div class="chain__block"><span class="chain__name">Invoice 42</span><span class="chain__hash">prev 9f3c…</span><span class="chain__hash chain__hash--own">hash a71e…</span></div>
-            <div class="chain__link"></div>
-            <div class="chain__block chain__block--new"><span class="chain__name">Invoice 43</span><span class="chain__hash">prev a71e…</span><span class="chain__hash chain__hash--own">signing</span></div>
-          </div>
-          <a class="now__more" href="#experience">Read about the work at Daleelak</a>
-        </aside>
+    <section class="section" id="work" aria-labelledby="work-title">
+      <div class="wrap">
+        <header class="section__head">
+          <h2 class="section__title" id="work-title">Work</h2>
+          <p class="statement">Six systems, from the database up.</p>
+        </header>
+        <div id="workCarousel"></div>
+        <div class="more">
+          <h3 class="more__title">Smaller projects and coursework</h3>
+          <ul class="more__list" id="moreList"></ul>
+          <a class="text-link" href="https://github.com/Ibrahimtareq952001?tab=repositories" target="_blank" rel="noopener">
+            <svg class="icon"><use href="#i-github"></use></svg>All repositories on GitHub
+          </a>
+        </div>
       </div>
     </section>
 
     <section class="section" id="experience" aria-labelledby="experience-title">
-      <div class="wrap section__grid">
-        <h2 class="section__title" id="experience-title">Experience</h2>
+      <div class="wrap">
+        <header class="section__head">
+          <h2 class="section__title" id="experience-title">Experience</h2>
+          <p class="statement">Right now I'm the only engineer at a company I co-founded.</p>
+        </header>
         <div class="section__body" id="experienceList"></div>
       </div>
     </section>
 
-    <section class="section" id="projects" aria-labelledby="projects-title">
-      <div class="wrap section__grid">
-        <h2 class="section__title" id="projects-title">Projects</h2>
-        <div class="section__body">
-          <div id="projectList"></div>
-          <div class="more">
-            <h3 class="more__title">Smaller projects and coursework</h3>
-            <ul class="more__list" id="moreList"></ul>
-            <a class="text-link" href="https://github.com/Ibrahimtareq952001?tab=repositories" target="_blank" rel="noopener">
-              <svg class="icon"><use href="#i-github"></use></svg>All repositories on GitHub
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <section class="section" id="skills" aria-labelledby="skills-title">
-      <div class="wrap section__grid">
-        <h2 class="section__title" id="skills-title">Skills</h2>
+      <div class="wrap">
+        <header class="section__head">
+          <h2 class="section__title" id="skills-title">Skills</h2>
+          <p class="statement">What I build with.</p>
+        </header>
         <dl class="section__body skills" id="skillList"></dl>
       </div>
     </section>
 
     <section class="section" id="education" aria-labelledby="education-title">
-      <div class="wrap section__grid">
-        <h2 class="section__title" id="education-title">Education</h2>
+      <div class="wrap">
+        <header class="section__head">
+          <h2 class="section__title" id="education-title">Education</h2>
+          <p class="statement">Computer &amp; Systems Engineering at Alexandria University, 2021 to 2026.</p>
+        </header>
         <div class="section__body">
           <div class="entry entry--compact">
             <div class="entry__head">
@@ -195,10 +181,13 @@
     </section>
 
     <section class="section contact" id="contact" aria-labelledby="contact-title">
-      <div class="wrap section__grid">
-        <h2 class="section__title" id="contact-title">Contact</h2>
+      <div class="wrap">
+        <header class="section__head">
+          <h2 class="section__title" id="contact-title">Contact</h2>
+          <p class="statement">I'm looking for a software engineering role, in Egypt or abroad.</p>
+        </header>
         <div class="section__body">
-          <p class="contact__lead">I'm looking for a junior software engineering role, in Egypt or abroad. Email is the quickest way to reach me.</p>
+          <p class="plain">Email is the quickest way to reach me.</p>
           <a class="contact__email" href="mailto:ibrahimtareq952@gmail.com">ibrahimtareq952@gmail.com</a>
           <ul class="contact__list">
             <li><svg class="icon"><use href="#i-phone"></use></svg><a href="tel:+201281619718">+20 128 161 9718</a></li>
@@ -221,6 +210,7 @@
 
   <script src="data.js"></script>
   <script src="util.js"></script>
+  <script src="diagram.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

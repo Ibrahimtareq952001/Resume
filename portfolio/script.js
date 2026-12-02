@@ -1,26 +1,11 @@
 // =============================================================
-//  Renders the content in data.js and wires up the few interactions
-//  (theme, mobile menu, active section in the nav).
+//  Renders the content in data.js into whichever page is open,
+//  and wires up the interactions (theme, menu, active section).
+//  `esc` and `inlineLinks` come from util.js, `renderFlow` from diagram.js.
 // =============================================================
 
-// `esc` comes from util.js.
+const $ = (id) => document.getElementById(id);
 const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
-
-/* ---------- Building blocks ---------- */
-
-// A left-to-right diagram of how a system works. Read as a list by screen readers.
-function flow(steps, label) {
-  if (!steps || !steps.length) return "";
-  const items = steps
-    .map((s) => (typeof s === "string" ? { name: s } : s))
-    .map(
-      (s) => `<li class="flow__step"><span class="flow__name">${esc(s.name)}</span>${
-        s.note ? `<span class="flow__note">${esc(s.note)}</span>` : ""
-      }</li>`
-    )
-    .join("");
-  return `<ol class="flow" aria-label="${esc(label)}">${items}</ol>`;
-}
 
 const stack = (items) =>
   items && items.length
@@ -29,8 +14,9 @@ const stack = (items) =>
 
 /* ---------- Experience ---------- */
 
-document.getElementById("experienceList").innerHTML = EXPERIENCE.map(
-  (e) => `
+if ($("experienceList")) {
+  $("experienceList").innerHTML = EXPERIENCE.map(
+    (e) => `
   <article class="entry">
     <div class="entry__head">
       <h3 class="entry__role">${esc(e.role)}</h3>
@@ -38,40 +24,18 @@ document.getElementById("experienceList").innerHTML = EXPERIENCE.map(
     </div>
     <p class="entry__org"><strong>${esc(e.org)}</strong>${e.orgNote ? `, ${esc(e.orgNote)}` : ""}<span class="entry__place">${esc(e.place)}</span></p>
     ${e.summary ? `<p class="entry__summary">${esc(e.summary)}</p>` : ""}
-    ${flow(e.flow, `How an invoice is issued at ${e.org}`)}
+    ${e.flow ? renderFlow(e.flow, { orientation: "horizontal", label: `How an invoice is issued at ${e.org}` }) : ""}
     <ul class="entry__points">${e.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
     ${stack(e.stack)}
   </article>`
-).join("");
+  ).join("");
+}
 
-/* ---------- Projects ---------- */
+/* ---------- Smaller projects ---------- */
 
-document.getElementById("projectList").innerHTML = PROJECTS.map(
-  (p) => `
-  <article class="project">
-    <div class="project__head">
-      <h3 class="project__title">${esc(p.title)}</h3>
-      <p class="project__year">${esc(p.year)}</p>
-    </div>
-    <p class="project__area">${esc(p.area)}</p>
-    <p class="project__desc">${esc(p.description)}</p>
-    ${flow(p.flow, `How ${p.title} works`)}
-    ${stack(p.stack)}
-    <p class="project__links">${
-      p.links.length
-        ? p.links
-            .map(
-              (l) =>
-                `<a class="text-link" href="${esc(l.url)}" target="_blank" rel="noopener">${icon("github")}${esc(l.label)}<span class="sr-only"> for ${esc(p.title)} on GitHub</span></a>`
-            )
-            .join("")
-        : `<span class="project__private">Course project, source not public</span>`
-    }</p>
-  </article>`
-).join("");
-
-document.getElementById("moreList").innerHTML = MORE_PROJECTS.map(
-  (p) => `
+if ($("moreList")) {
+  $("moreList").innerHTML = MORE_PROJECTS.map(
+    (p) => `
   <li>
     ${
       p.url
@@ -80,19 +44,24 @@ document.getElementById("moreList").innerHTML = MORE_PROJECTS.map(
     }
     <span class="more__desc">${esc(p.description)}</span>
   </li>`
-).join("");
+  ).join("");
+}
 
 /* ---------- Skills, certifications ---------- */
 
-document.getElementById("skillList").innerHTML = SKILLS.map(
-  (s) => `<div class="skills__row"><dt>${esc(s.group)}</dt><dd>${s.items.map(esc).join(", ")}</dd></div>`
-).join("");
+if ($("skillList")) {
+  $("skillList").innerHTML = SKILLS.map(
+    (s) => `<div class="skills__row"><dt>${esc(s.group)}</dt><dd>${s.items.map(esc).join(", ")}</dd></div>`
+  ).join("");
+}
 
-document.getElementById("certList").innerHTML = CERTIFICATIONS.map(
-  (c) => `<li><span class="certs__name">${esc(c.name)}</span><span class="certs__meta">${esc(c.issuer)}, ${esc(c.date)}</span></li>`
-).join("");
+if ($("certList")) {
+  $("certList").innerHTML = CERTIFICATIONS.map(
+    (c) => `<li><span class="certs__name">${esc(c.name)}</span><span class="certs__meta">${esc(c.issuer)}, ${esc(c.date)}</span></li>`
+  ).join("");
+}
 
-document.getElementById("year").textContent = new Date().getFullYear();
+if ($("year")) $("year").textContent = new Date().getFullYear();
 
 /* ---------- Theme ---------- */
 
@@ -145,7 +114,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
 (function activeSection() {
   if (!("IntersectionObserver" in window)) return;
   const links = new Map(
-    [...document.querySelectorAll(".nav__links a")].map((a) => [a.getAttribute("href").slice(1), a])
+    [...document.querySelectorAll('.nav__links a[href^="#"]')].map((a) => [a.getAttribute("href").slice(1), a])
   );
   const obs = new IntersectionObserver(
     (entries) => {
@@ -163,4 +132,14 @@ document.getElementById("year").textContent = new Date().getFullYear();
     const el = document.getElementById(id);
     if (el) obs.observe(el);
   });
+})();
+
+/* ---------- Nav border once the page scrolls ---------- */
+
+(function navShadow() {
+  const nav = $("nav");
+  if (!nav) return;
+  const sync = () => nav.classList.toggle("is-scrolled", window.scrollY > 8);
+  window.addEventListener("scroll", sync, { passive: true });
+  sync();
 })();
