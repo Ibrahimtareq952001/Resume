@@ -12,10 +12,6 @@ const stack = (items) =>
     ? `<p class="stack"><span class="stack__label">Built with</span> ${items.map(esc).join(", ")}</p>`
     : "";
 
-// Diagrams run top to bottom on phones.
-const PHONE = matchMedia("(max-width: 719px)");
-const flowOrientation = () => (PHONE.matches ? "vertical" : "horizontal");
-
 /* ---------- Experience ---------- */
 
 if ($("experienceList")) {
@@ -28,7 +24,7 @@ if ($("experienceList")) {
     </div>
     <p class="entry__org"><strong>${esc(e.org)}</strong>${e.orgNote ? `, ${esc(e.orgNote)}` : ""}<span class="entry__place">${esc(e.place)}</span></p>
     ${e.summary ? `<p class="entry__summary">${esc(e.summary)}</p>` : ""}
-    ${e.flow ? renderFlow(e.flow, { orientation: flowOrientation(), label: `How an invoice is issued at ${e.org}` }) : ""}
+    ${e.flow ? renderFlow(e.flow, { orientation: "horizontal", label: `How an invoice is issued at ${e.org}` }) : ""}
     <ul class="entry__points">${e.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
     ${stack(e.stack)}
   </article>`
@@ -66,7 +62,7 @@ if ($("workCarousel")) {
             <p class="slide__year">${esc(p.year)}</p>
             <p class="slide__area">${esc(p.area)}</p>
           </header>
-          <div class="slide__diagram">${renderFlow(p.flow, { orientation: flowOrientation(), label: `How ${p.title} works` })}</div>
+          <div class="slide__diagram">${renderFlow(p.flow, { orientation: "horizontal", label: `How ${p.title} works` })}</div>
         </div>
         <div class="slide__caption">
           <p class="slide__desc">${esc(p.description)}</p>
@@ -222,44 +218,70 @@ if ($("year")) $("year").textContent = new Date().getFullYear();
   sync();
 })();
 
-/* ---------- Diagrams: play when seen, redraw on phone/desktop switch ---------- */
+/* ---------- Diagrams: fit to the space, play when seen ---------- */
 
-(function experienceDiagrams() {
-  const figs = document.querySelectorAll("#experience .flow");
-  if (!figs.length || !("IntersectionObserver" in window)) return;
-  const obs = new IntersectionObserver(
-    (entries) =>
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        en.target.classList.replace("is-waiting", "is-playing");
-        obs.unobserve(en.target);
-      }),
-    { threshold: 0.5 }
-  );
-  figs.forEach((f) => {
+// A diagram runs left to right only if its smallest text (12.5px notes) stays
+// at least 10.5px once scaled to fit; otherwise it runs top to bottom.
+const MIN_DIAGRAM_SCALE = 10.5 / 12.5;
+
+const flowSlots = [
+  ...[...document.querySelectorAll("#workCarousel .slide")].map((slide, k) => ({
+    fig: slide.querySelector(".flow"),
+    steps: PROJECTS[k].flow,
+    label: `How ${PROJECTS[k].title} works`,
+  })),
+  ...[...document.querySelectorAll("#experience .entry")]
+    .map((entry, k) => ({ fig: entry.querySelector(".flow"), e: EXPERIENCE[k] }))
+    .filter((x) => x.fig)
+    .map(({ fig, e }) => ({ fig, steps: e.flow, label: `How an invoice is issued at ${e.org}` })),
+];
+
+// Experience diagrams wait, undrawn, until half of one is on screen.
+const waitObs =
+  "IntersectionObserver" in window
+    ? new IntersectionObserver(
+        (entries) =>
+          entries.forEach((en) => {
+            if (!en.isIntersecting) return;
+            en.target.classList.replace("is-waiting", "is-playing");
+            waitObs.unobserve(en.target);
+          }),
+        { threshold: 0.5 }
+      )
+    : null;
+if (waitObs) {
+  document.querySelectorAll("#experience .flow").forEach((f) => {
     f.classList.add("is-waiting");
-    obs.observe(f);
+    waitObs.observe(f);
   });
-})();
+}
 
-PHONE.addEventListener("change", () => {
-  const swap = (fig, steps, label) => {
-    const state = ["is-playing", "is-waiting"].filter((c) => fig.classList.contains(c));
-    fig.outerHTML = renderFlow(steps, { orientation: flowOrientation(), label });
-    return state;
-  };
-  document.querySelectorAll("#workCarousel .slide").forEach((slide, k) => {
-    const fig = slide.querySelector(".flow");
-    const state = swap(fig, PROJECTS[k].flow, `How ${PROJECTS[k].title} works`);
-    slide.querySelector(".flow").classList.add(...state);
+function fitFlows() {
+  flowSlots.forEach((slot) => {
+    const host = slot.fig.parentElement;
+    const fits = host.clientWidth >= layoutFlow(slot.steps, "horizontal").width * MIN_DIAGRAM_SCALE;
+    const orientation = fits ? "horizontal" : "vertical";
+    if (slot.fig.dataset.orientation === orientation) return;
+
+    const tmp = document.createElement("div");
+    tmp.innerHTML = renderFlow(slot.steps, { orientation, label: slot.label });
+    const fig = tmp.firstElementChild;
+    const state = ["is-playing", "is-waiting"].filter((c) => slot.fig.classList.contains(c));
+    fig.classList.add(...state);
+    if (waitObs && state.includes("is-waiting")) {
+      waitObs.unobserve(slot.fig);
+      waitObs.observe(fig);
+    }
+    slot.fig.replaceWith(fig);
+    slot.fig = fig;
   });
-  document.querySelectorAll("#experience .entry").forEach((entry, k) => {
-    const fig = entry.querySelector(".flow");
-    if (!fig) return;
-    const e = EXPERIENCE[k];
-    const state = swap(fig, e.flow, `How an invoice is issued at ${e.org}`);
-    entry.querySelector(".flow").classList.add(...state);
-  });
+}
+
+fitFlows();
+let fitTimer;
+window.addEventListener("resize", () => {
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(fitFlows, 120);
 });
 
 /* ---------- Sections fade in once ---------- */

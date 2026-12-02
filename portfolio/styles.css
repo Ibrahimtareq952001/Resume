@@ -351,7 +351,9 @@ a.more__name .icon { width: 0.9em; height: 0.9em; }
   max-width: 680px; padding: 22px 4px 0;
   transition: opacity 0.35s var(--ease);
 }
-.slide:not(.is-active) .slide__caption { visibility: hidden; opacity: 0; }
+/* Faded, not hidden: screen readers still get every project, and tabbing
+   into a faded caption centres its slide (focusin in carousel.js). */
+.slide:not(.is-active) .slide__caption { opacity: 0; pointer-events: none; }
 .slide__desc { color: var(--ink); }
 .slide__links { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: var(--ui); }
 .slide__private { color: var(--ink-muted); }

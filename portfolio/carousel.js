@@ -56,18 +56,27 @@ function initCarousel(root) {
 
   // After the visitor swipes or scrolls, follow wherever the track settled.
   let settle;
+  function check() {
+    const i = nearest();
+    const wait = targetUntil - performance.now();
+    if (i !== target && wait > 0) {
+      settle = setTimeout(check, wait + 20); // still on the way; look again when the window ends
+      return;
+    }
+    setActive(i);
+  }
   track.addEventListener(
     "scroll",
     () => {
       clearTimeout(settle);
-      settle = setTimeout(() => {
-        const i = nearest();
-        if (i !== target && performance.now() < targetUntil) return; // still on the way
-        setActive(i);
-      }, 90);
+      settle = setTimeout(check, 90);
     },
     { passive: true }
   );
+  // A swipe, drag or wheel takes over from any button/key scroll in progress.
+  for (const type of ["pointerdown", "touchstart", "wheel"]) {
+    track.addEventListener(type, () => (targetUntil = 0), { passive: true });
+  }
 
   prev.addEventListener("click", () => goTo(current - 1));
   next.addEventListener("click", () => goTo(current + 1));
@@ -76,6 +85,8 @@ function initCarousel(root) {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     if (e.target.closest("input, textarea, select")) return;
     e.preventDefault();
+    // Keep focus inside the carousel when it was on a link in the slide that is about to move away.
+    if (e.target.closest(".slide")) track.focus({ preventScroll: true });
     goTo(current + (e.key === "ArrowRight" ? 1 : -1));
   });
 

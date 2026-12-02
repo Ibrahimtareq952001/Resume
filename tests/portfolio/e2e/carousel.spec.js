@@ -70,10 +70,13 @@ test("clicking a neighbour centres it", async ({ page }) => {
   await expect(counter(page)).toHaveText("02 / 06");
 });
 
-test("only the active caption is visible, all are in the DOM", async ({ page }) => {
+test("only the active caption is shown, all are in the DOM", async ({ page }) => {
   await openWork(page);
   await expect(page.locator(".slide__caption")).toHaveCount(6);
-  await expect(page.locator(".slide__caption:visible")).toHaveCount(1);
+  // Inactive captions are faded out (not hidden) so screen readers still reach them.
+  await expect
+    .poll(() => page.$$eval(".slide__caption", (els) => els.map((e) => getComputedStyle(e).opacity)))
+    .toEqual(["1", "0", "0", "0", "0", "0"]);
   const html = await page.content();
   const descriptions = await page.evaluate(() => PROJECTS.map((p) => p.description));
   for (const d of descriptions) expect(html).toContain(d.slice(0, 40).replace(/&/g, "&amp;"));
